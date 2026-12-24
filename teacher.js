@@ -34,6 +34,7 @@ if(!studentPreview){
   if(arrivalFrame){cancelAnimationFrame(arrivalFrame);arrivalFrame=0;}
  }
  function queueArrival(slot,prior){
+  if(!slot)return;
   const old=pendingArrivals.get(slot.id);
   if(old){clearTimeout(old.timer);prior=old.prior;}
   clearEffect(slot.id);
@@ -60,7 +61,7 @@ if(!studentPreview){
   const badgeBg=svg('rect',{rx:9,ry:9},badge);
   const text=svg('text',{'text-anchor':'middle','dominant-baseline':'central'},badge);text.textContent=slot.owner.studentNo+'번 학생';
   const art=images[slots.indexOf(slot)];
-  const fx={slot,element,wide,core,sparkles,leader,badge,badgeBg,text,art,studentNo:slot.owner.studentNo,created:performance.now(),visibleMs:0,last:performance.now()};
+  const fx={slot,element,wide,core,sparkles,leader,badge,badgeBg,text,art,studentNo:slot.owner.studentNo,created:performance.now(),visibleMs:0,announceMs:0,last:performance.now()};
   activeArrivals.set(slot.id,fx);
   if(!arrivalFrame)arrivalFrame=requestAnimationFrame(renderArrivals);
  }
@@ -85,14 +86,34 @@ if(!studentPreview){
    const matrix=slot.group.getScreenCTM();if(!matrix)continue;
    const pts=worldPolygon(slot).map(([x,y])=>[matrix.a*x+matrix.c*y+matrix.e-host.left,matrix.b*x+matrix.d*y+matrix.f-host.top]);
    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-   // Moving bus banners can be temporarily outside the town. Give them a
-   // full five visible seconds once back on screen instead of spending the
-   // highlight on an offscreen bus. Existing motion is not changed.
-   if(openWork||minX<left+2||maxX>right-2||minY<top+2||maxY>bottom-2){
-    fx.element.setAttribute('visibility','hidden');fx.art.removeAttribute('transform');continue;
+   // A moving sign can be off screen at the moment of posting. Show the
+   // student's arrival immediately, then highlight the actual frame on return.
+   const decor=[fx.wide,fx.core,fx.leader,...fx.sparkles];
+   const offscreen=minX<left+2||maxX>right-2||minY<top+2||maxY>bottom-2;
+   if(openWork){fx.element.setAttribute('visibility','hidden');fx.art.removeAttribute('transform');continue;}
+   if(offscreen){
+    fx.art.removeAttribute('transform');
+    if(fx.announceMs<ARRIVAL_TIME&&fx.visibleMs===0){
+     fx.announceMs+=dt;
+     decor.forEach(e=>e.setAttribute('visibility','hidden'));
+     fx.text.textContent=fx.studentNo+'번 학생 · 작품 도착';
+     const fs=clamp(vw*.013,16,23),bw=Math.min(Math.max(145,fs*9.5),Math.max(1,right-left-12)),bh=fs+15;
+     const bx=clamp(cx-bw/2,left+6,Math.max(left+6,right-bw-6));
+     const choices=Array.from({length:12},(_,i)=>top+8+i*(bh+6));
+     const by=choices.map(y=>clamp(y,top+5,Math.max(top+5,bottom-bh-5))).find(y=>!occupied.some(r=>bx<r.x+r.w+4&&bx+bw+4>r.x&&y<r.y+r.h+4&&y+bh+4>r.y))??clamp(top+8,top+5,Math.max(top+5,bottom-bh-5));
+     occupied.push({x:bx,y:by,w:bw,h:bh});
+     fx.badge.setAttribute('transform','translate('+bx+' '+by+')');
+     fx.badgeBg.setAttribute('width',bw);fx.badgeBg.setAttribute('height',bh);
+     fx.text.setAttribute('x',bw/2);fx.text.setAttribute('y',bh/2+.5);fx.text.setAttribute('font-size',fs);
+     fx.element.setAttribute('opacity',Math.min(1,(ARRIVAL_TIME-fx.announceMs)/750));
+     fx.element.setAttribute('visibility','visible');
+    }else fx.element.setAttribute('visibility','hidden');
+    continue;
    }
-   fx.visibleMs+=dt;
+   fx.visibleMs+=dt;fx.announceMs=ARRIVAL_TIME;
    if(fx.visibleMs>=ARRIVAL_TIME){clearEffect(id);continue;}
+   decor.forEach(e=>e.removeAttribute('visibility'));
+   fx.text.textContent=fx.studentNo+'번 학생';
    fx.element.setAttribute('visibility','visible');
    const t=fx.visibleMs/1000,scale=t<.20?.94+.23*(t/.20):t<.78?1+.17*Math.pow(1-(t-.20)/.58,2):1;
    const box=slotBox(slot),ax=box.x+box.w/2,ay=box.y+box.h/2;
@@ -258,7 +279,12 @@ if(!studentPreview){
    classWatch.push(TownDB.subscribe('board',n,'meta',m=>{
     if(gen!==classGeneration)return;
     if(!m){clearArrivals();Object.assign(s,{ready:false,works:{},ids:[],status:'waiting',epoch:null,ended:false,people:0,peopleReady:false});refresh();return;}
-    const changedEpoch=s.epoch!==m.epoch;if(changedEpoch){clearArrivals();s.works={};first=true;}
+    const changedEpoch=s.epoch!==m.epoch;if(changedEpoch){
+     // A new epoch after the initial subscription is an empty/new class session.
+     // The works path can stay null throughout a theme change or reset, so its
+     // next callback may be the FIRST actual submission, not a new baseline.
+     clearArrivals();s.works={};first=false;
+    }
     Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended',theme:normalizeTheme(m.theme)});
     refresh();
    },watchError));

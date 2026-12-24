@@ -1,0 +1,69 @@
+/* JH PlayLab — original graphics and layout stay unchanged. */
+#jh-brand-root{display:contents}
+#jh-brand-root .jh-brand-home{
+ position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));
+ display:flex;align-items:center;gap:7px;z-index:10;max-width:calc(100vw - 24px);pointer-events:none;
+}
+#jh-brand-root .jh-brand-home img{display:block;width:clamp(126px,14vw,190px);max-width:calc(100vw - 137px);height:auto;filter:drop-shadow(0 1px 3px #0004)}
+#jh-brand-root .jh-brand-home.large img{width:clamp(210px,26vw,360px)}
+#jh-brand-root .jh-brand-home .jh-info{
+ pointer-events:auto;flex:none;border:1px solid #c9baf2;border-radius:20px;background:#fffdfaf5;color:#272365;
+ min-height:34px;padding:5px 9px;font:650 12px/1.15 system-ui,-apple-system,"Malgun Gothic",sans-serif;cursor:pointer;white-space:nowrap;
+ box-shadow:0 2px 8px #221e4033;touch-action:manipulation;
+}
+#jh-brand-root .jh-brand-game{
+ position:absolute;right:max(6px,env(safe-area-inset-right));bottom:max(3px,env(safe-area-inset-bottom));
+ color:#3f4c48a6;background:#ffffffe0;padding:1px 3px;border-radius:3px;
+ font:600 10px/1.2 system-ui,-apple-system,sans-serif;z-index:3;pointer-events:none;white-space:nowrap;user-select:none;
+}
+/* Leave the teacher footer controls completely free; use the map's lower edge. */
+body:has(#teacherGate) #jh-brand-root .jh-brand-game{color:#fff9;background:#15292280;z-index:2}
+body:has(#editor.active) .settings{padding-bottom:24px}
+body:has(#preview.active) .preview{padding-bottom:max(clamp(12px,2.1vw,28px),17px,env(safe-area-inset-bottom))}
+#jh-brand-root .jh-brand-overlay[hidden]{display:none!important}
+#jh-brand-root .jh-brand-overlay{
+ position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ z-index:9999;background:rgba(16,12,40,.58);color-scheme:light;overflow:hidden;
+}
+#jh-brand-root .jh-brand-dialog{
+ position:relative;box-sizing:border-box;width:min(100%,620px);max-height:100%;overflow:auto;overscroll-behavior:contain;
+ border:5px solid #d1b4f5;border-radius:25px;background:#fff;
+ padding:clamp(16px,3.5vw,28px);box-shadow:inset 0 0 0 2px #f5ebff,0 10px 36px #15103a55;
+ color:#1f194f;text-align:center;font:650 clamp(13px,1.6vw,16px)/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+#jh-brand-root .jh-brand-dialog>img{display:block;width:min(78%,340px);height:auto;margin:3px auto 12px}
+#jh-brand-root .jh-brand-dialog h2{
+ display:table;margin:0 auto 15px;padding:7px 20px;border-radius:22px;background:linear-gradient(110deg,#eadbff,#d1b7fa);
+ font-size:clamp(17px,2.4vw,24px);line-height:1.35;font-weight:850;letter-spacing:-.045em;color:#1e194b;
+}
+#jh-brand-root .jh-brand-dialog>p{margin:0 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+#jh-brand-root .jh-warning{display:flex;align-items:center;gap:12px;background:#ffe3eb;border-radius:16px;padding:13px 14px;text-align:left}
+#jh-brand-root .jh-warning p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+#jh-brand-root .jh-warning-icon{position:relative;display:grid;place-items:center;flex:0 0 42px;height:42px;border:3px solid #e83c79;border-radius:50%;color:#e83c79}
+#jh-brand-root .jh-warning-icon i{display:block;width:18px;height:23px;border:2px solid #29225a;border-radius:2px;background:repeating-linear-gradient(to bottom,transparent 0 4px,#29225a 4px 6px,transparent 6px 8px) center/9px 15px no-repeat}
+#jh-brand-root .jh-warning-icon::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:3px;border-radius:3px;background:#e83c79;transform:translate(-50%,-50%) rotate(45deg)}
+#jh-brand-root .jh-brand-dialog small{display:block;margin:16px 0 0;font-size:clamp(11px,1.5vw,15px);font-weight:750;color:#211c51}
+#jh-brand-root .jh-close{position:absolute;right:8px;top:8px;width:40px;min-height:40px;padding:0;border:0;border-radius:11px;background:transparent;box-shadow:none;color:#241b60;font:750 32px/1 system-ui,sans-serif;cursor:pointer}
+#jh-brand-root .jh-close:hover,#jh-brand-root .jh-close:focus-visible{background:#eee4ff;outline:2px solid #bca0ec}
+@media(max-width:600px){
+ #jh-brand-root .jh-brand-home{gap:5px;bottom:max(6px,env(safe-area-inset-bottom))}
+ #jh-brand-root .jh-brand-home img{width:132px}
+ #jh-brand-root .jh-brand-home .jh-info{font-size:11px;padding:5px 7px}
+ #jh-brand-root .jh-brand-dialog{border-width:4px;border-radius:20px;padding:21px 13px 16px}
+ #jh-brand-root .jh-brand-dialog>img{width:min(74%,310px)}
+ #jh-brand-root .jh-warning{padding:10px;gap:8px}
+ #jh-brand-root .jh-warning-icon{flex-basis:32px;height:32px;font-size:23px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #jh-brand-root .jh-brand-dialog{padding:15px 20px;border-width:4px;font-size:13px;line-height:1.55}
+ #jh-brand-root .jh-brand-dialog>img{width:235px;margin:0 auto 7px}
+ #jh-brand-root .jh-brand-dialog h2{font-size:18px;margin-bottom:8px;padding:5px 15px}
+ #jh-brand-root .jh-brand-dialog>p{margin-bottom:8px}
+ #jh-brand-root .jh-warning{padding:8px 10px}
+ #jh-brand-root .jh-brand-dialog small{margin-top:8px;font-size:12px}
+ /* Keep the small home branding away from the teacher's PIN submit button on short devices. */
+ #teacherGate:not([hidden]){padding-bottom:48px}
+}
+
+@media(max-height:550px) and (orientation:landscape),(orientation:portrait){body:has(#preview.active) .preview{padding-bottom:max(17px,env(safe-area-inset-bottom))}}

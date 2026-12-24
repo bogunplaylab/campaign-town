@@ -1,0 +1,93 @@
+/* Classroom chrome stays off the map wherever the panoramic image leaves room. */
+[hidden]{display:none!important}
+body:not(.student-preview){background:#0b1815}
+#teacherHeader{position:relative;min-height:52px;flex:0 0 auto;padding:7px 14px;gap:10px}
+.teacher-brand h1{font-size:clamp(14px,1.6vw,21px);white-space:nowrap}
+.teacher-session,.teacher-actions{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.teacher-session{font-size:clamp(12px,1.35vw,17px);color:#e9efdb}
+#classBadge{color:#e2ebc4}#submissionBadge b{color:#fff}
+#sessionBadge{font-size:12px;color:#bbceaa;border-left:1px solid #476157;padding-left:9px}
+.teacher-actions button{font-size:clamp(11px,1.1vw,15px);padding:8px 11px}
+.teacher-actions .end-btn{background:#72533b;border-color:#a98455;color:#fff6dd}
+.teacher-actions .gallery-btn,.teacher-primary{background:#d6e8ae;color:#193d2c;border:1px solid #d6e8ae;font-weight:800}
+.teacher-primary:hover,.teacher-actions .gallery-btn:hover{background:#e4efc9}
+body:not(.student-preview)>footer{padding:5px 12px;min-height:42px;justify-content:center;gap:8px 18px}
+body:not(.student-preview)>footer button{font-size:13px;padding:6px 9px}
+body:not(.student-preview) .status{display:none}
+body:not(.student-preview).gallery-mode>header,body:not(.student-preview).gallery-mode>footer{display:none}
+body.gallery-mode>main{background:#0b1815}
+/* Keep all region controls permanently visible without covering any artwork. */
+#galleryDock{flex:0 0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;padding:5px 12px max(5px,env(safe-area-inset-bottom));background:#172a26;border-top:1px solid #34524a;min-height:42px}
+.gallery-views,.gallery-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px}
+#galleryDock button{font-size:clamp(13px,1.15vw,16px);padding:7px 12px}
+#galleryBack{background:#273b32;border-color:#60796b}
+@media(max-width:620px){#galleryDock{gap:4px;padding:5px 6px}#galleryDock button{font-size:12px;padding:6px 8px}}
+.teacher-overlay{position:fixed;inset:0;z-index:8;background:#0a1d18ba;display:grid;place-items:center;padding:14px;overflow:auto}
+#teacherGate{background:linear-gradient(100deg,#f9f6eacc,#f9f6ea55),url('assets/title.png') center/cover no-repeat}
+.teacher-card{width:min(100%,530px);padding:24px;border-radius:20px;background:#f8f8ed;color:#264638;box-shadow:0 20px 70px #0a1d185c;border:1px solid #fdfdf4;max-height:100%;overflow:auto;color-scheme:light}
+.teacher-card h2{margin:0 0 16px;letter-spacing:-.045em;font-size:24px}
+.teacher-card h3{font-size:15px;margin:0 0 9px;color:#355a45}
+.teacher-card p{font-size:13px;line-height:1.55;color:#526b5b;margin:6px 0 10px}
+.teacher-card button,.teacher-link{border:1px solid #c0cdbb;background:white;color:#264638;font-size:14px;font-weight:700;border-radius:8px;padding:10px 12px}
+.teacher-card button:hover,.teacher-link:hover{background:#e7eddc}
+.teacher-card .teacher-primary{background:#2d6045;border-color:#2d6045;color:#fff}
+.teacher-card .teacher-primary:hover{background:#3e7756}
+.teacher-card label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#4c6956;font-weight:700}
+.teacher-card select,.teacher-card input{width:100%;min-width:0;padding:9px 11px;font:inherit;background:white;color:#244b37;border:1px solid #bacbb9;border-radius:8px;font-size:15px}
+.gate-card{width:min(440px,95vw);display:grid;gap:12px;text-align:center;padding:26px}
+.gate-card label{text-align:left}.teacher-title-art{width:100%;height:auto;max-height:24vh;object-fit:contain}
+.gate-card h2{margin:0 0 3px}.gate-card small{font-size:11px;color:#647465}
+#pinError{color:#b53b37;margin:0}
+.manager-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.manager-head h2{margin:0}
+.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.manager-count{margin:12px 0;background:#e8efd9;padding:10px;border-radius:8px;font-weight:750;font-size:14px}
+.manager-section{margin-top:15px;padding-top:12px;border-top:1px solid #d6e0d0}
+.teacher-link{display:inline-block;text-decoration:none}
+.manager .reset-section{display:flex;gap:8px;justify-content:space-between}
+#resetBtn{color:#a34231;border-color:#e7c4b7}
+.confirm-teacher{width:min(420px,95vw)}
+.confirm-teacher p{font-size:16px;white-space:pre-line}
+.confirm-teacher-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+body.student-preview>.teacher-overlay,body.student-preview>#galleryDock{display:none!important}
+@media(max-width:1050px){#teacherHeader{flex-wrap:wrap;justify-content:center;gap:5px 12px;padding:5px 8px}.teacher-brand{margin-right:auto}.teacher-actions{gap:4px}#sessionBadge{display:none}}
+@media(max-width:720px){.teacher-brand{width:100%;text-align:center;margin:0}.teacher-session{font-size:12px}.teacher-actions button{padding:5px 7px}body:not(.student-preview)>footer .zoom{display:none}}
+/* The map is always fully visible, including the upper balloon banner and front road.
+   On standard 16:9 boards both compact bars fit the panorama's natural letterboxing.
+   On ultrawide boards the map scales slightly down in class mode rather than being covered. */
+
+/* Common filler signs are scenery, not student work or interactive targets. */
+.slot-hit.slot-unavailable{pointer-events:none;cursor:default}
+.work-head h2{font-size:clamp(19px,2.5vw,30px);font-weight:800;letter-spacing:-.035em}
+
+/* Final classroom management: only the routine operations are in the main panel. */
+.manager{width:min(100%,560px);padding:20px 22px}
+.manager-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.manager-buttons>button,.manager-buttons>.teacher-link{flex:0 1 auto}
+.manager-count{margin-bottom:7px}
+.manager-progress{height:7px;border-radius:6px;background:#dce6d3;overflow:hidden}
+#managerProgressFill{width:0;height:100%;background:#467b55;transition:width .2s ease;border-radius:6px}
+.manager-card .manager-note,.manager-note{font-size:12px;line-height:1.45;margin:8px 0 0;color:#576d5b;overflow-wrap:anywhere}
+.manager-state{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:3px 0 10px}
+.manager-state strong{background:#e6edd8;color:#325c43;border-radius:5px;padding:4px 7px;font-size:12px}
+.manager-section #downloadReady{margin-top:9px}
+.teacher-card .test-open{font-size:12px;color:#617365;background:transparent;border:0;text-decoration:underline;padding:10px 0 0}
+.qr-card{width:min(700px,95vw);text-align:center;padding:18px 23px}
+.qr-card .manager-head{margin-bottom:6px}.qr-card .manager-head h2{font-size:clamp(22px,3vw,32px)}
+.qr-card>p{margin:5px 0 12px;font-size:clamp(13px,1.7vw,17px)}
+#qrMatrix{display:block;width:min(100%,56vh,480px);margin:8px auto;background:#fff;border:1px solid #d8e0d5}
+.qr-address{overflow-wrap:anywhere;color:#365a45;font-size:13px!important}
+.qr-overlay{z-index:9}
+@media(max-height:720px){.manager{padding:14px 18px}.manager-head{margin-bottom:10px}.manager-section{margin-top:10px;padding-top:9px}.manager-section h3{margin-bottom:6px}.manager-count{margin-top:8px;padding:8px}.teacher-card .manager-buttons button,.teacher-card .manager-buttons .teacher-link{padding:8px 10px}}
+
+.reset-auth label{margin:13px 0}.reset-auth #adminResetError{color:#ab3a2d}.reset-auth{width:min(460px,95vw)}
+#teacherToast{position:fixed;z-index:12;left:50%;bottom:54px;transform:translateX(-50%);max-width:90vw;background:#244a36f5;border:1px solid #9db896;color:white;padding:11px 16px;border-radius:9px;font-weight:650;box-shadow:0 4px 25px #0004;text-align:center;pointer-events:none}
+
+/* Submission celebration: isolated from the saved diorama and student preview. */
+.arrival-overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;z-index:1}
+.arrival-halo-wide,.arrival-halo-core{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.arrival-halo-wide{stroke:#ffc239;stroke-width:11;opacity:.78;filter:drop-shadow(0 0 7px #ffc84c) drop-shadow(0 0 13px #ffbd30)}
+.arrival-halo-core{stroke:#fff9cb;stroke-width:3.8;filter:drop-shadow(0 0 3px #fffce4)}
+.arrival-sparkle{fill:#fffde6;stroke:#efb132;stroke-width:1.5;filter:drop-shadow(0 0 4px #ffc844)}
+.arrival-leader{fill:none;stroke:#fff1a7;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 1px 2px #573f1f)}
+.arrival-badge rect{fill:#184333;stroke:#ffdf7d;stroke-width:2.5;filter:drop-shadow(0 2px 3px #2c231d99)}
+.arrival-badge text{font-family:system-ui,-apple-system,"Malgun Gothic","Noto Sans KR",sans-serif;font-weight:800;fill:#fffcec}

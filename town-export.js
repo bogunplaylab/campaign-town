@@ -2,21 +2,22 @@
 (function(global){
  'use strict';
  const NS='http://www.w3.org/2000/svg',XLINK='http://www.w3.org/1999/xlink';
- const WIDTH=1946,HEIGHT=808,SCALE=2;
- let localDataPromise;
+ const SCALE=2;
+ const localDataPromises={};
  function img(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('이미지를 읽을 수 없습니다.'));i.src=src;});}
  function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('이미지를 변환할 수 없습니다.'));r.readAsDataURL(blob);});}
- function loadLocalData(){
-  if(global.TOWN_EXPORT_ASSETS)return Promise.resolve(global.TOWN_EXPORT_ASSETS);
-  if(!localDataPromise)localDataPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('export-assets.js',location.href).href;s.onload=()=>global.TOWN_EXPORT_ASSETS?resolve(global.TOWN_EXPORT_ASSETS):reject(new Error('저장용 이미지 데이터가 없습니다.'));s.onerror=()=>reject(new Error('저장용 이미지 파일을 불러오지 못했습니다.'));document.head.appendChild(s);}).catch(e=>{localDataPromise=null;throw e;});
-  return localDataPromise;
+ function loadLocalData(src){
+  const theme=src.startsWith('assets/seaside/')?'seaside':src.startsWith('assets/forest/')?'forest':src.startsWith('assets/future/')?'future':'spring',key=theme==='spring'?'TOWN_EXPORT_ASSETS':'TOWN_EXPORT_'+theme.toUpperCase()+'_ASSETS',file=theme==='spring'?'export-assets.js':'export-assets-'+theme+'.js';
+  if(global[key])return Promise.resolve(global[key]);
+  if(!localDataPromises[key])localDataPromises[key]=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(file,location.href).href;s.onload=()=>global[key]?resolve(global[key]):reject(new Error('저장용 이미지 데이터가 없습니다.'));s.onerror=()=>reject(new Error('저장용 이미지 파일을 불러오지 못했습니다.'));document.head.appendChild(s);}).catch(e=>{delete localDataPromises[key];throw e;});
+  return localDataPromises[key];
  }
  async function asset(src){
   if(/^data:image\//i.test(src))return src;
   if(location.protocol!=='file:'){
    try{const r=await fetch(new URL(src,location.href));if(!r.ok)throw new Error('asset');return await blobData(await r.blob());}catch(_){/* Use the included local fallback. */}
   }
-  const data=await loadLocalData();
+  const data=await loadLocalData(src);
   if(!data[src])throw new Error('필요한 마을 그래픽을 찾지 못했습니다.');
   return data[src];
  }
@@ -34,19 +35,21 @@
   clone.querySelector('defs').appendChild(filter);clone.querySelectorAll('.scenery').forEach(e=>e.setAttribute('filter','url(#exportTone)'));
  }
  function prepare(scene){
-  const clone=scene.cloneNode(true);
+  const clone=scene.cloneNode(true),theme=scene.getAttribute('data-theme')||'spring',seaside=theme==='seaside',WIDTH=Number(scene.getAttribute('data-town-width'))||(theme==='spring'?1946:1944),HEIGHT=Number(scene.getAttribute('data-town-height'))||(theme==='spring'?808:809);
   clone.removeAttribute('id');clone.setAttribute('viewBox','0 0 '+WIDTH+' '+HEIGHT);clone.setAttribute('width',WIDTH*SCALE);clone.setAttribute('height',HEIGHT*SCALE);clone.setAttribute('preserveAspectRatio','xMidYMid meet');
-  clone.querySelectorAll('.hitshape, g[visibility="hidden"], g[pointer-events="none"][visibility]').forEach(e=>e.remove());
+  clone.querySelectorAll('.hitshape, g[visibility="hidden"], g[pointer-events="none"][visibility]:not(.slot-glow)').forEach(e=>e.remove());
   clone.querySelectorAll('.preview-highlight').forEach(e=>e.classList.remove('preview-highlight'));
   // Move all independent objects into visible, non-overlapping positions for the saved still.
   const float=clone.querySelector('#balloonLayer')?.firstElementChild;
-  if(float)float.setAttribute('transform','translate(623 9)');
+  if(float)float.setAttribute('transform',theme==='forest'?'translate(1180 8)':seaside?'translate(1107 4)':'translate(623 9)');
   const buses=clone.querySelector('#busLayer')?.children||[];
-  [155,800,1370].forEach((x,i)=>{const b=buses[i];if(b){b.setAttribute('visibility','visible');b.setAttribute('transform','translate('+x+' '+(738-.056*x)+') scale('+(1.04-.000105*x)+')');}});
+  if(theme==='forest'){if(buses[0]){buses[0].setAttribute('visibility','visible');buses[0].setAttribute('transform','translate(570 758)');}}
+  else if(theme==='future'){[60,1460,790].forEach((x,i)=>{if(buses[i]){buses[i].setAttribute('visibility','visible');buses[i].setAttribute('transform','translate('+x+' 8)');}});}
+  else (seaside?[155,820,1485]:[155,800,1370]).forEach((x,i)=>{const b=buses[i];if(b){b.setAttribute('visibility','visible');b.setAttribute('transform',seaside?'translate('+x+' 786)':'translate('+x+' '+(738-.056*x)+') scale('+(1.04-.000105*x)+')');}});
   applyTone(clone);return clone;
  }
  async function make(scene){
-  const clone=prepare(scene),cache=new Map();
+  const clone=prepare(scene),cache=new Map(),width=+clone.getAttribute('width'),height=+clone.getAttribute('height');
   await Promise.all(Array.from(clone.querySelectorAll('image')).map(async el=>{
    const src=el.getAttribute('href')||el.getAttributeNS(XLINK,'href');if(!src)return;
    if(!cache.has(src))cache.set(src,asset(src).then(raster));
@@ -55,7 +58,7 @@
   const data=new XMLSerializer().serializeToString(clone);
   const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
   try{
-   const i=await img(url),c=document.createElement('canvas');c.width=WIDTH*SCALE;c.height=HEIGHT*SCALE;
+   const i=await img(url),c=document.createElement('canvas');c.width=width;c.height=height;
    const g=c.getContext('2d');if(!g)throw new Error('저장용 캔버스를 만들 수 없습니다.');
    g.drawImage(i,0,0,c.width,c.height);
    // Check that the background actually rendered, to avoid silently returning an empty picture.

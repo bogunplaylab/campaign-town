@@ -15,7 +15,7 @@ body.student-preview main{min-height:0}
 body.student-preview #scene{visibility:hidden;pointer-events:none;cursor:default}
 body.student-preview.preview-ready #scene{visibility:visible}
 </style>
-<link rel="stylesheet" href="teacher.css?v=025">
+<link rel="stylesheet" href="teacher.css?v=027">
 <link rel="stylesheet" href="jh-brand.css?v=025">
 </head>
 <body>
@@ -53,8 +53,8 @@ body.student-preview.preview-ready #scene{visibility:visible}
   </div>
   <div class="manager-count" id="managerCount"></div>
   <div class="manager-progress" role="progressbar" aria-label="작품 제출 현황" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0"><div id="managerProgressFill"></div></div>
-  <div class="manager-section"><h3>학생 접속</h3><div class="manager-buttons"><button id="qrOpen" class="teacher-primary">학생 접속 QR 크게 보기</button><button id="copyStudentUrl">접속 주소 복사</button><a class="teacher-link" href="student.html" target="_blank" rel="noopener">학생 화면 열기 ↗</a></div><p id="studentUrlStatus" class="manager-note" role="status"></p></div>
-  <div class="manager-section"><h3>마을 설정</h3><div class="manager-buttons"><button id="color">색감: 선명</button><button id="saveTown" class="teacher-primary">마을 이미지 저장</button></div><p id="exportStatus" class="manager-note" role="status"></p><a id="downloadReady" class="teacher-link" hidden>마을 이미지 다운로드</a></div>
+  <div class="manager-section"><h3>학생 접속</h3><div class="manager-buttons"><button id="qrOpen" class="teacher-primary">학생 접속 QR 크게 보기</button><button id="copyStudentUrl">접속 주소 복사</button><a id="studentOpenLink" class="teacher-link" href="student.html" target="_blank" rel="noopener">학생 화면 열기 ↗</a></div><p id="studentUrlStatus" class="manager-note" role="status"></p></div>
+  <div class="manager-section"><h3>마을 설정</h3><label class="theme-select">마을 테마<select id="themeSelect"><option value="spring">봄꽃 마을</option><option value="seaside">바닷가 마을</option><option value="forest">동물숲 마을</option><option value="future">2050 미래도시</option></select></label><p id="themeStatus" class="manager-note" role="status"></p><div class="manager-buttons theme-controls"><button id="color">색감: 선명</button><button id="saveTown" class="teacher-primary">마을 이미지 저장</button></div><p id="exportStatus" class="manager-note" role="status"></p><a id="downloadReady" class="teacher-link" hidden>마을 이미지 다운로드</a></div>
   <div class="manager-section"><h3>수업 운영</h3><div class="manager-state"><span>제작 상태</span><strong id="managerState"></strong></div><div class="manager-buttons"><button id="startBtn" hidden>수업 시작</button><button id="resumeBtn" hidden>제작 재개</button><button id="resetBtn">현재 학급 초기화</button></div></div>
   <button id="testToolsOpen" class="test-open" type="button">임시 테스트 도구 열기</button>
  </section>
@@ -69,38 +69,15 @@ body.student-preview.preview-ready #scene{visibility:visible}
 <div id="teacherToast" role="status" aria-live="polite" hidden></div>
 <div id="teacherConfirm" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="teacherConfirmTitle"><section class="teacher-card confirm-teacher"><h2 id="teacherConfirmTitle"></h2><p id="teacherConfirmText"></p><div class="confirm-teacher-actions"><button id="teacherCancel">취소</button><button id="teacherOK" class="teacher-primary">확인</button></div></section></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="workTitle"><div class="work"><div class="work-head"><h2 id="workTitle"></h2><button id="close">닫기 ✕</button></div><img id="workImage" alt="선택한 작품"><span class="hint" id="workHint">작품 원본</span></div></div>
+<script src="catalog.js?v=027"></script>
 <script>
 'use strict';
-const NS='http://www.w3.org/2000/svg', W=1946,H=808, scene=document.querySelector('#scene'), defs=document.querySelector('#defs'), stage=document.querySelector('#viewport');
+const NS='http://www.w3.org/2000/svg', scene=document.querySelector('#scene'), defs=document.querySelector('#defs'), stage=document.querySelector('#viewport');
 const $=s=>document.querySelector(s); const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function svg(tag,attrs={},parent){let e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.appendChild(e);return e;}
-const q=(a,b,c,d)=>[a,b,c,d], R=(x,y,w,h)=>q([x,y],[x+w,y],[x+w,y+h],[x,y+h]);
-const slots=[
- {id:1,n:'상점가 전광판 1',kind:'wide',p:q([129,390],[257,366],[257,419],[129,446]),bg:'#fff8de',fg:'#b53d36',msg:['담배는','STOP!'],icon:'stop'},
- {id:2,n:'상점가 전광판 2',kind:'wide',p:q([316,335],[412,316],[412,377],[316,400]),bg:'#cfe9f8',fg:'#245687',msg:['건강한','나의 폐'],icon:'lungs'},
- {id:3,n:'도서관 전광판',kind:'wide',p:q([1229,195],[1377,195],[1377,270],[1229,270]),bg:'#d3f1d5',fg:'#245d3e',msg:['담배 없는','우리 가족'],icon:'heart'},
- {id:4,n:'문화센터 전광판',kind:'wide',p:q([1645,164],[1764,153],[1764,238],[1645,238]),bg:'#fff36d',fg:'#244b8e',msg:['맑은 공기!'],icon:'cloud'},
- {id:5,n:'상점가 현수막',kind:'banner',cloth:[126,123,158,48],bg:'#f4cf70',fg:'#624419',msg:['금연으로 건강하게!'],two:['금연으로 건강한','내일을 만들어요!']},
- {id:6,n:'공원 현수막',kind:'banner',cloth:[774,380,130,40],bg:'#bde7bd',fg:'#215b40',msg:['맑은 숨, 행복한 우리'],two:['맑은 숨으로 함께','행복한 우리 마을!']},
- {id:7,n:'문화광장 현수막',kind:'banner',cloth:[1592,277,177,50],bg:'#e2c2ee',fg:'#693575',msg:['담배 없는 행복한 마을'],two:['담배 없는 거리에서','모두의 건강을 지켜요!']},
- {id:8,n:'버스정류장 1',kind:'portrait',p:q([365.8,548.0],[400.8,545.0],[400.8,608.6],[366.1,613.0]),bg:'#fff4d4',fg:'#cb3832',msg:['담배','NO!'],icon:'stop'},
- {id:9,n:'버스정류장 2',kind:'portrait',p:q([722.7,532.1],[754.7,529.6],[754.5,591.5],[722.7,594.5]),bg:'#e0f1a8',fg:'#236b42',msg:['맑은','공기!'],icon:'leaf'},
- {id:10,n:'버스정류장 3',kind:'portrait',p:q([960.0,524.0],[992.8,521.0],[992.7,582.3],[960.1,586.0]),bg:'#e4d8fa',fg:'#4c377b',msg:['담배','끊자!'],icon:'break'},
- {id:11,n:'버스정류장 4',kind:'portrait',p:q([1467.7,515.0],[1496.3,513.0],[1496.1,567.8],[1467.7,570.4]),bg:'#fff2a9',fg:'#ad7044',msg:['건강을','지켜요'],icon:'break'},
- {id:12,n:'정자 앞 로고',kind:'logo',circle:[777,340,22],bg:'#fff9ed',fg:'#d94b45',icon:'stop'},
- {id:13,n:'공원 오른쪽 로고',kind:'logo',circle:[1002,423,24],bg:'#fff1d8',fg:'#367daa',icon:'cloud'},
- {id:14,n:'공원 앞 왼쪽 로고',kind:'logo',circle:[587,505,25],bg:'#e6f4c2',fg:'#2d8146',icon:'leaf'},
- {id:15,n:'공원 앞 오른쪽 로고',kind:'logo',circle:[872,505,26],bg:'#fff6cd',fg:'#2375a6',icon:'lungs'},
- {id:16,n:'상점가 입간판',kind:'portrait',p:q([42,534],[83.9,530.6],[83.9,600.1],[42,604]),bg:'#ffdb62',fg:'#a83b2f',msg:['금연','실천!'],icon:'heart'},
- {id:17,n:'광장 전시 게시판 1',kind:'portrait',p:q([1141.7,367.5],[1182.3,366.8],[1182.3,422.0],[1141.7,422.7]),bg:'#f5d0df',fg:'#603168',msg:['건강','챙겨요'],icon:'break'},
- {id:18,n:'광장 전시 게시판 2',kind:'portrait',p:q([1849.1,375],[1891.9,375.9],[1891.8,439],[1848.7,437]),bg:'#d8ecc7',fg:'#23634c',msg:['금연으로','더 건강하게'],icon:'leaf'},
- {id:19,n:'축제 무대 왼쪽',kind:'wide',p:q([1339.5,363.8],[1434.4,363.7],[1434.3,419.8],[1339.4,419.8]),bg:'#ffd9a1',fg:'#ac3027',msg:['담배','싫어!'],icon:'lungs'},
- {id:20,n:'축제 무대 오른쪽',kind:'wide',p:q([1446.6,363.8],[1537.1,363.8],[1537.1,419.3],[1446.6,419.8]),bg:'#f5d0ed',fg:'#733999',msg:['건강을','선택해!']},
- {id:21,n:'풍선 현수막',kind:'banner',cloth:[510,399,1155,289],bg:'#a9d8f2',fg:'#244c77',msg:['우리 반 금연 캠페인'],two:['우리 반이 함께 만드는','담배 없는 행복한 세상!']},
- {id:22,n:'초록 캠페인 버스',kind:'banner',p:q([465,340],[723,322],[723,393],[465,413]),bg:'#fff1ab',fg:'#b74928',msg:['담배 NO!'],two:['담배 없는','건강한 내일!']},
- {id:23,n:'하늘색 캠페인 버스',kind:'banner',p:q([465,820],[723,802],[723,873],[465,893]),bg:'#b7e3f8',fg:'#24548a',msg:['맑은 공기!'],two:['맑은 공기,','함께 만들어요!']},
- {id:24,n:'살구색 캠페인 버스',kind:'banner',p:q([465,1300],[723,1282],[723,1353],[465,1373]),bg:'#ffdc8a',fg:'#ac462e',msg:['건강한 미래!'],two:['건강한 미래,','우리의 선택!']}
-];
+const previewFlag=new URLSearchParams(location.search).has('studentPreview');
+let townTheme=normalizeTheme(previewFlag?new URLSearchParams(location.search).get('theme'):'spring');
+let W=TOWN_THEMES[townTheme].width,H=TOWN_THEMES[townTheme].height,slots=[],views=TOWN_THEMES[townTheme].views;
 function iconMarkup(kind,color){
   let common='stroke-linecap="round" stroke-linejoin="round"';
   switch(kind){
@@ -122,9 +99,9 @@ function bannerTextSize(lines,height){
     textMeasure.font='800 100px system-ui, sans-serif';
     return Math.max(estimate,textMeasure.measureText(t).width/100);
   }));
-  return Math.floor(Math.min((800-100)/Math.max(1,longest),height*(lines.length===1?.49:.32)));
+  return Math.floor(Math.min((800-100)/Math.max(1,longest),height*(lines.length===1?.49:townTheme==='future'?.38:.32)));
 }
-function artwork(s){
+function springArtwork(s){
   const width=800,height=s.cloth?Math.round(800*s.cloth[3]/s.cloth[2]):s.kind==='banner'?200:s.kind==='portrait'?1200:s.kind==='logo'?800:450;
   let body='<rect width="'+width+'" height="'+height+'" fill="'+s.bg+'"/>';
   if(s.kind==='logo')body+='<g transform="translate(110 110) scale(5.8)">'+iconMarkup(s.icon,s.fg)+'</g>';
@@ -145,15 +122,68 @@ function artwork(s){
   }
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,Apple SD Gothic Neo,Malgun Gothic,Noto Sans CJK KR,sans-serif">'+body+'</svg>');
 }
+function seasideArtwork(s){
+  const width=800, dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const ratio=s.cloth?s.cloth[2]/s.cloth[3]:s.circle?1:(dist(s.p[0],s.p[1])+dist(s.p[2],s.p[3]))/(dist(s.p[0],s.p[3])+dist(s.p[1],s.p[2]));
+  const height=Math.round(width/ratio);
+  let body='<rect width="'+width+'" height="'+height+'" fill="'+s.bg+'"/>';
+  const text=(m,x,y,fs)=>'<text x="'+x+'" y="'+y+'" dominant-baseline="central" text-anchor="middle" font-size="'+fs+'" font-weight="800" fill="'+s.fg+'">'+m+'</text>';
+  const icon=(x,y,size)=>'<g transform="translate('+x+' '+y+') scale('+size/100+')">'+iconMarkup(s.icon,s.fg)+'</g>';
+  const fit=(lines,w,h)=>Math.floor(Math.min(w/Math.max(...lines.map(t=>Array.from(t).reduce((sum,ch)=>sum+(/\s/.test(ch)?.33:/[\u0000-\u007f]/.test(ch)?.64:1),0))),h));
+  if(s.kind==='logo')body+=icon(110,110,580);
+  else if(s.kind==='banner'){
+    const lines=twoLines&&s.two?s.two:s.msg,size=bannerTextSize(lines,height);
+    lines.forEach((line,i)=>body+=text(line,400,height/2+(i-(lines.length-1)/2)*size*(townTheme==='future'?1.13:1.18),size));
+  }else if(s.kind==='portrait'){
+    const size=Math.min(620,height*.49);
+    if(s.icon)body+=icon((800-size)/2,height*.06,size);
+    const fs=fit(s.msg,690,height*.16);
+    s.msg.forEach((m,i)=>body+=text(m,400,height*.75+(i-(s.msg.length-1)/2)*fs*1.17,fs));
+  }else{
+    const size=Math.min(height*.80,320), tx=s.icon?size+15+(width-size-30)/2:400;
+    if(s.icon)body+=icon(16,(height-size)/2,size);
+    const fs=fit(s.msg,s.icon?width-size-70:700,height*(s.msg.length===1?.33:.26));
+    s.msg.forEach((m,i)=>body+=text(m,tx,height/2+(i-(s.msg.length-1)/2)*fs*1.22,fs));
+  }
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,Apple SD Gothic Neo,Malgun Gothic,Noto Sans CJK KR,sans-serif">'+body+'</svg>');
+}
+function artwork(s){return townTheme==='spring'?springArtwork(s):seasideArtwork(s);}
 const images=[],labels=[];
 const studentPreview=new URLSearchParams(location.search).has('studentPreview');
 let previewSlot=null,previewAssetsReady=false;
 if(studentPreview){document.body.classList.add('student-preview');scene.setAttribute('aria-label','배정받은 게시판 확대 미리보기');}
 let samples=false, numbered=false, paused=false, openWork=false, lastFocused=null;
+function digitalBloom(parent,s){
+ if(townTheme!=='future'||s.hologram)return;
+ let x,y,w,h;
+ if(s.circle){const [cx,cy,r]=s.circle;const ry=s.ry??r;x=cx-r-2;y=cy-ry-2;w=2*r+4;h=2*ry+4}
+ else {const pts=s.p;x=Math.min(...pts.map(p=>p[0]));y=Math.min(...pts.map(p=>p[1]));w=Math.max(...pts.map(p=>p[0]))-x;h=Math.max(...pts.map(p=>p[1]))-y}
+ // Scale to the actual rendered screen, even for a scaled airship sprite.
+ const unit=s.id>=22?390/1175:1;
+ const k=1/unit;
+ const glow=svg('g',{'class':'slot-glow','pointer-events':'none',visibility:'hidden'},parent);
+ function layer(name,blur,color,stroke){
+   const margin=(blur*4+stroke)*k;
+   const f=svg('filter',{id:'oled'+name+s.id,filterUnits:'userSpaceOnUse',x:x-margin,y:y-margin,width:w+2*margin,height:h+2*margin,'color-interpolation-filters':'sRGB'},defs);
+   svg('feGaussianBlur',{stdDeviation:blur*k},f);
+   const props={fill:color,stroke:color,'stroke-width':stroke*k,'stroke-linejoin':'round',filter:'url(#oled'+name+s.id+')'};
+   if(s.outline)return svg('path',{d:s.outline,...props},glow);
+   if(s.circle)return svg('ellipse',{cx:s.circle[0],cy:s.circle[1],rx:s.circle[2],ry:s.ry??s.circle[2],...props},glow);
+   return svg('polygon',{points:s.p.map(p=>p.join(',')).join(' '),...props},glow);
+ }
+ // Broad colored spill and a bright, diffused near edge; both are behind the art.
+ // Fully blurred rather than a hard outline. Normal compositing is deliberate.
+ const halo=layer('Halo',5.5,'#42dcff',10);
+ const core=layer('Core',2.1,'#efffff',5.5);
+ halo.setAttribute('opacity','.70');core.setAttribute('opacity','.82');s.glow=glow;
+}
+function setSlotVisible(s,visible){
+ const v=visible?'visible':'hidden';images[slots.indexOf(s)]?.setAttribute('visibility',v);s.glow?.setAttribute('visibility',v);
+}
 function addSlot(parent,s){
  const group=svg('g',{'class':'slot-hit',role:'button',tabindex:'0','aria-label':s.id+'번 '+s.n},parent);
- s.group=group;let g=svg('g',{},group), hit, center, clip=svg('clipPath',{id:'slotclip'+s.id,clipPathUnits:'userSpaceOnUse'},defs);
- s.src=artwork(s);s.artNodes=[];
+ s.group=group;const localDefs=townTheme==='forest'||townTheme==='future'?svg('defs',{},group):defs;let g=svg('g',{},group), hit, center, clip=svg('clipPath',{id:'slotclip'+s.id,clipPathUnits:'userSpaceOnUse'},localDefs);
+ s.src=artwork(s);s.artNodes=[];digitalBloom(g,s);
  const artImage=(parent,attrs)=>{const el=svg('image',{href:s.src,preserveAspectRatio:'none',...attrs},parent);s.artNodes.push(el);return el};
  if(s.cloth){
    const [x,y,w,h]=s.cloth;center=[x+w/2,y+h/2];
@@ -174,11 +204,11 @@ function addSlot(parent,s){
      svg('circle',{cx:px,cy:py,r:.82*u,fill:'#6d6250',stroke:'#fcf1d6','stroke-width':.35*u},hem);
    }
    hit=svg('rect',{x,y,width:w,height:h},group);
- }else if(s.circle){const [x,y,r]=s.circle;center=[x,y];svg('circle',{cx:x,cy:y,r},clip);
-   let a=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);artImage(a,{x:x-r,y:y-r,width:2*r,height:2*r});images.push(a);
-   hit=svg('circle',{cx:x,cy:y,r:r+2},group);
+ }else if(s.circle){const [x,y,r]=s.circle,ry=s.ry??r;center=[x,y];if(s.outline)svg('path',{d:s.outline},clip);else svg('ellipse',{cx:x,cy:y,rx:r,ry},clip);
+   let a=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);artImage(a,s.outline?{x:x-r-1,y:y-ry-1,width:2*r+2,height:2*ry+2}:{x:x-r,y:y-ry,width:2*r,height:2*ry});images.push(a);
+   hit=svg('ellipse',{cx:x,cy:y,rx:r+2,ry:ry+2},group);
  }else{let [a,b,c,d]=s.p;center=[(a[0]+c[0])/2,(a[1]+c[1])/2];let pts=s.p.map(p=>p.join(',')).join(' ');
-   svg('polygon',{points:pts},clip);
+   if(s.outline)svg('path',{d:s.outline},clip);else svg('polygon',{points:pts},clip);
    let crop=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);
    // Map the source rectangle to both triangles of the actual quadrilateral.
    // A single affine image would only cover a parallelogram and leave a wedge.
@@ -186,35 +216,121 @@ function addSlot(parent,s){
     {points:[a,b,d],matrix:[b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]]},
     {points:[b,c,d],matrix:[c[0]-d[0],c[1]-d[1],c[0]-b[0],c[1]-b[1],b[0]+d[0]-c[0],b[1]+d[1]-c[1]]}
    ];
-   triangles.forEach((tri,j)=>{
-     const tid='slottri'+s.id+'_'+j,tc=svg('clipPath',{id:tid,clipPathUnits:'userSpaceOnUse'},defs);
+   if((townTheme==='forest'||townTheme==='future')&&a[1]===b[1]&&b[0]===c[0]&&c[1]===d[1]&&d[0]===a[0]){
+     if(!s.outline)crop.removeAttribute('clip-path');
+     artImage(crop,{x:a[0],y:a[1],width:b[0]-a[0],height:d[1]-a[1]});
+   }else triangles.forEach((tri,j)=>{
+     const tid='slottri'+s.id+'_'+j,tc=svg('clipPath',{id:tid,clipPathUnits:'userSpaceOnUse'},localDefs);
      // Subpixel overlap along the diagonal removes antialias hairlines.
      // Outer clipping keeps the art strictly inside the physical frame.
      const mx=tri.points.reduce((v,p)=>v+p[0],0)/3,my=tri.points.reduce((v,p)=>v+p[1],0)/3;
      const expanded=tri.points.map(([x,y])=>{const l=Math.hypot(x-mx,y-my)||1;return [x+(x-mx)/l*.95,y+(y-my)/l*.95]});
      svg('polygon',{points:expanded.map(p=>p.join(',')).join(' ')},tc);
      let t=svg('g',{'clip-path':'url(#'+tid+')'},crop);
-     artImage(t,{x:0,y:0,width:1,height:1,transform:'matrix('+tri.matrix.join(' ')+')'});
+     const matrix=tri.matrix.map((v,i)=>i<4?v/800:v);artImage(t,{x:0,y:0,width:800,height:800,transform:'matrix('+matrix.join(' ')+')'});
    });
+   if(s.hologram)crop.setAttribute('opacity','.96');
    images.push(crop);
-   hit=svg('polygon',{points:pts},group);
+   hit=s.outline?svg('path',{d:s.outline},group):svg('polygon',{points:pts},group);
  }
  hit.setAttribute('class','hitshape');hit.setAttribute('fill','transparent');hit.setAttribute('stroke','transparent');hit.setAttribute('vector-effect','non-scaling-stroke');
- let radius=s.id>=21?20:12;
+ let radius=townTheme==='spring'?(s.id>=21?20:12):townTheme==='future'?(s.id===22||s.id===23?35:12):(s.id===21?59:s.id>=22?37:12);
  const lab=svg('g',{visibility:'hidden','pointer-events':'none'},group);svg('circle',{cx:center[0],cy:center[1],r:radius,fill:'#153b31',stroke:'#f1e6be','stroke-width':2},lab);let t=svg('text',{x:center[0],y:center[1]+radius*.35,'font-size':radius*1.2,'font-weight':'bold','text-anchor':'middle',fill:'white'},lab);t.textContent=s.id;labels.push(lab);
  group.addEventListener('click',()=>{if(!dragMoved)showWork(s);});group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showWork(s)}});
 }
-slots.slice(0,20).forEach(s=>addSlot($('#stationary'),s));
-let float=svg('g',{},$('#balloonLayer')), balloon=svg('svg',{x:0,y:0,width:246,height:108,viewBox:'315 25 1530 675',overflow:'visible'},float);
-svg('image',{class:'scenery',href:'assets/balloon.png',x:0,y:0,width:2172,height:724},balloon);addSlot(balloon,slots[20]);
-let buses=[];
-for(let i=0;i<3;i++){const outer=svg('g',{},$('#busLayer'));svg('ellipse',{cx:120,cy:-4,rx:105,ry:8,fill:'#1b2623',opacity:'.18',filter:'url(#glow)'},outer);const v=svg('svg',{x:0,y:-112,width:244,height:112,viewBox:'100 '+(100+i*480)+' 820 390',preserveAspectRatio:'none',overflow:'hidden'},outer);svg('image',{class:'scenery',href:'assets/buses.png',x:0,y:0,width:1024,height:1536},v);addSlot(v,slots[21+i]);buses.push(outer)}
-let camera={cx:973,cy:404,z:1},target={...camera}, currentName='전체 마을', drag=null,dragMoved=false,last=performance.now(),elapsed=0;
-const views={all:{cx:973,cy:404,z:1,n:'전체 마을'},left:{cx:325,cy:386,z:2.45,n:'상점 거리'},park:{cx:807,cy:400,z:2.25,n:'중앙 공원'},right:{cx:1573,cy:389,z:2.1,n:'문화광장'}};
+let float=null,buses=[],wakes=[],sceneVersion=0;
+let camera={cx:W/2,cy:H/2,z:1},target={...camera}, currentName='전체 마을', drag=null,dragMoved=false,last=performance.now(),elapsed=0;
+let colorIndex=townTheme==='spring'?1:0;
+function prepareTown(key,force=false){
+ key=normalizeTheme(key);if(!force&&key===townTheme&&slots.length)return false;
+ if(openWork)closeWork();
+ townTheme=key;const theme=TOWN_THEMES[key];W=theme.width;H=theme.height;views=theme.views;
+ scene.dataset.theme=key;scene.setAttribute('data-town-width',W);scene.setAttribute('data-town-height',H);
+ scene.setAttribute('viewBox','0 0 '+W+' '+H);
+ $('#townImage').setAttribute('href',theme.background);$('#townImage').setAttribute('width',W);$('#townImage').setAttribute('height',H);
+ defs.querySelectorAll('clipPath, .theme-definition').forEach(x=>x.remove());
+ // Remove only theme-specific filters, never the original common glow or arrival definitions.
+ defs.querySelectorAll('[id^="oled"],#projectionBeam,#holoGlow').forEach(x=>x.remove());
+ for(const id of ['#stationary','#balloonLayer','#busLayer'])$(id).replaceChildren();
+ images.length=0;labels.length=0;buses=[];wakes=[];float=null;slots=JSON.parse(JSON.stringify(theme.slots));
+ for(const id of ['#stationary','#balloonLayer','#busLayer'])$(id).removeAttribute('visibility');
+ slots.slice(0,key==='future'?21:20).forEach(s=>addSlot($('#stationary'),s));
+ if(key!=='future')float=svg('g',{},$('#balloonLayer'));
+ if(key==='spring'){
+  const balloon=svg('svg',{x:0,y:0,width:246,height:108,viewBox:'315 25 1530 675',overflow:'visible'},float);
+  svg('image',{class:'scenery',href:theme.balloon,x:0,y:0,width:2172,height:724},balloon);addSlot(balloon,slots[20]);
+  for(let i=0;i<3;i++){const outer=svg('g',{},$('#busLayer'));svg('ellipse',{cx:120,cy:-4,rx:105,ry:8,fill:'#1b2623',opacity:'.18',filter:'url(#glow)'},outer);const v=svg('svg',{x:0,y:-112,width:244,height:112,viewBox:'100 '+(100+i*480)+' 820 390',preserveAspectRatio:'none',overflow:'hidden'},outer);svg('image',{class:'scenery',href:theme.moving,x:0,y:0,width:1024,height:1536},v);addSlot(v,slots[21+i]);buses.push(outer);}
+ }else if(key==='seaside'){
+  const balloon=svg('svg',{x:0,y:0,width:310,height:124,viewBox:'324 49 1520 616',overflow:'visible'},float);
+  svg('image',{class:'scenery',href:theme.balloon,x:0,y:0,width:2172,height:724},balloon);addSlot(balloon,slots[20]);
+  const boatCrops=[[60,87,904,403],[60,566,908,418],[57,1048,920,435]];
+  for(let i=0;i<3;i++){
+   const outer=svg('g',{},$('#busLayer')), [bx,by,bw,bh]=boatCrops[i],w=300,h=w*bh/bw;
+   const wake=svg('g',{'pointer-events':'none',opacity:'.40'},outer);
+   svg('path',{d:'M 284 -5 Q 307 -8 337 1 T 401 4 M 284 1 Q 321 13 357 7 M 22 2 Q 111 10 246 3',stroke:'#a9f3f8','stroke-width':2.2,fill:'none','stroke-linecap':'round'},wake);
+   const v=svg('svg',{x:0,y:-h,width:w,height:h,viewBox:[bx,by,bw,bh].join(' '),overflow:'hidden'},outer);
+   const cropId='boatCrop'+i, crop=svg('clipPath',{id:cropId,clipPathUnits:'userSpaceOnUse'},defs);
+   svg('rect',{x:bx,y:by,width:bw,height:bh},crop);
+   const clipped=svg('g',{'clip-path':'url(#'+cropId+')'},v);
+   svg('image',{class:'scenery',href:theme.moving,x:0,y:0,width:1024,height:1536},clipped);addSlot(v,slots[21+i]);buses.push(outer);wakes.push(wake);
+  }
+ }else if(key==='forest'){
+  const balloon=svg('svg',{x:0,y:0,width:315,height:143,viewBox:'260 175 1255 570',overflow:'hidden'},float);
+  svg('image',{class:'scenery',href:theme.balloon,x:0,y:0,width:1774,height:887},balloon);addSlot(balloon,slots[20]);
+  const trainWidth=810,trainHeight=trainWidth*365/2140,trainOuter=svg('g',{},$('#busLayer'));
+  const train=svg('svg',{x:0,y:-trainHeight,width:trainWidth,height:trainHeight,viewBox:'20 155 2140 365',overflow:'hidden'},trainOuter);
+  svg('image',{class:'scenery',href:theme.moving,x:0,y:0,width:2172,height:724},train);
+  slots.slice(21).forEach(s=>addSlot(train,s));buses.push(trainOuter);
+ }else{
+const airspace=$('#busLayer');
+const sheetCrops=[[40,12,1170,480],[35,730,1180,520]];
+for(let i=0;i<2;i++){
+ const outer=svg('g',{},airspace), [x,y,w,h]=sheetCrops[i], width=390;
+ const view=svg('svg',{x:0,y:0,width,height:width*h/w,viewBox:[x,y,w,h].join(' '),overflow:'hidden'},outer);
+ svg('image',{class:'scenery',href:theme.moving,x:0,y:0,width:1247,height:1261},view);
+ addSlot(view,slots[21+i]);
+ buses.push(outer);
+}
+const ufo=svg('g',{},airspace);
+const beamGradient=svg('linearGradient',{id:'projectionBeam',x1:'0',y1:'0',x2:'0',y2:'1'},defs);
+svg('stop',{'offset':'0%','stop-color':'#e3ffff','stop-opacity':.96},beamGradient);
+svg('stop',{'offset':'100%','stop-color':'#33d8ff','stop-opacity':.38},beamGradient);
+const softGlow=svg('filter',{id:'holoGlow',x:'-30%',y:'-50%',width:'160%',height:'200%'},defs);
+svg('feGaussianBlur',{stdDeviation:2.4},softGlow);
+// Beam, projected sign and its student work share one moving parent.
+const projection=svg('g',{'pointer-events':'none'},ufo);
+svg('path',{d:'M 110 103 L 150 103 L 250 132 L 10 132 Z',fill:'url(#projectionBeam)'},projection);
+svg('path',{d:'M110 103 L10 132 M150 103 L250 132',stroke:'#d0ffff','stroke-width':1.8,opacity:.9,fill:'none'},projection);
+svg('path',{d:'M123 104 L82 132 M137 104 L178 132',stroke:'#e0ffff','stroke-width':1,opacity:.5,fill:'none'},projection);
+const ufoImage=svg('svg',{x:14,y:0,width:232,height:112.43,viewBox:'120 205 1300 630',overflow:'hidden'},ufo);
+svg('image',{class:'scenery',href:theme.ufo,x:0,y:0,width:1536,height:1024},ufoImage);
+svg('rect',{x:8.5,y:130.5,width:243,height:52,rx:2.5,fill:'#73e9ff',opacity:.75,filter:'url(#holoGlow)'},projection);
+svg('rect',{x:10,y:132,width:240,height:49,rx:1.5,fill:'#e3f8ff','fill-opacity':.96},ufo);
+addSlot(ufo,slots[23]);
+const holoFrame=svg('g',{'pointer-events':'none'},ufo);
+svg('rect',{x:9,y:131,width:242,height:51,rx:2,fill:'none',stroke:'#d3ffff','stroke-width':2},holoFrame);
+svg('rect',{x:8,y:130,width:244,height:53,rx:3,fill:'none',stroke:'#1aa9e8','stroke-width':1},holoFrame);
+for(const [x,y,sx,sy] of [[10,132,1,1],[250,132,-1,1],[10,181,1,-1],[250,181,-1,-1]])svg('path',{d:'M'+(x+sx*9)+' '+y+' L'+x+' '+y+' L'+x+' '+(y+sy*8),fill:'none',stroke:'#ffffff','stroke-width':1.8},holoFrame);
+buses.push(ufo);
+ }
+ camera={cx:W/2,cy:H/2,z:1};target={...camera};elapsed=0;drag=null;currentName='전체 마을';
+ numbered=false;$('#indices').setAttribute('aria-pressed','false');colorIndex=key==='spring'?1:0;
+ scene.setAttribute('data-color',colorIndex?'clear':'original');$('#color').textContent='색감: '+(colorIndex?'선명':'원본');
+ document.querySelectorAll('[data-view]').forEach(b=>b.textContent=b.dataset.view==='all'?'전체 보기':views[b.dataset.view].n);
+ setView('all');moveObjects();
+ if(studentPreview)slots.forEach(s=>s.group.setAttribute('tabindex','-1'));
+ const gen=++sceneVersion;previewAssetsReady=false;
+ $('#loading').textContent='마을 불러오는 중…';$('#loading').hidden=false;
+ Promise.all([theme.background,theme.balloon,theme.moving,theme.ufo].filter(Boolean).map(src=>new Promise((resolve,reject)=>{let i=new Image;i.onload=resolve;i.onerror=()=>reject(src);i.src=src}))).then(()=>{
+  if(gen!==sceneVersion)return;previewAssetsReady=true;
+  if(studentPreview)renderStudentCloseup();else $('#loading').hidden=true;
+ }).catch(src=>{if(gen===sceneVersion)$('#loading').textContent='이미지를 불러올 수 없습니다. ('+src+')';});
+ return true;
+}
 function bounds(c){if(c.z<1.01)return {x:0,y:0,w:W,h:H};let w=W/c.z,aspect=stage.clientWidth/Math.max(1,stage.clientHeight),h=Math.min(H,w/aspect),cx=clamp(c.cx,w/2,W-w/2),cy=clamp(c.cy,h/2,H-h/2);return{x:cx-w/2,y:cy-h/2,w,h};}
 function setView(key){const v=views[key];target={cx:v.cx,cy:v.cy,z:v.z};currentName=v.n;$('#zoom').value=v.z;$('#zoomValue').textContent=v.z.toFixed(1)+'×';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));updateStatus();}
 function updateStatus(){ $('#status').textContent=currentName+' · '+target.z.toFixed(1)+'배 · '+(studentPreview?'내 작품 미리보기':('작품 '+slots.filter(s=>s.displayKind==='student').length+'/24'));}
-function setSamples(v){samples=v;images.forEach(i=>i.setAttribute('visibility',v?'visible':'hidden'));$('#samples').setAttribute('aria-pressed',v);$('#samples').textContent=v?'예시 작품 숨기기':'예시 작품';updateStatus();}
+function setSamples(v){samples=v;slots.forEach(s=>setSlotVisible(s,v));$('#samples').setAttribute('aria-pressed',v);$('#samples').textContent=v?'예시 작품 숨기기':'예시 작품';updateStatus();}
 function showWork(s){
  if(studentPreview||s.displayKind!=='student'||!s.owner)return;
  lastFocused=document.activeElement;openWork=true;
@@ -224,16 +340,15 @@ function showWork(s){
 }
 function closeWork(){openWork=false;$('#modal').classList.remove('open');lastFocused?.focus?.();}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-$('#zoom').addEventListener('input',e=>{target.z=+e.target.value;if(target.z===1){target.cx=973;target.cy=404;currentName='전체 마을'}else currentName='자유 확대';$('#zoomValue').textContent=target.z.toFixed(1)+'×';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='all'&&target.z===1));updateStatus()});
+$('#zoom').addEventListener('input',e=>{target.z=+e.target.value;if(target.z===1){target.cx=W/2;target.cy=H/2;currentName='전체 마을'}else currentName='자유 확대';$('#zoomValue').textContent=target.z.toFixed(1)+'×';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='all'&&target.z===1));updateStatus()});
 $('#samples').onclick=()=>setSamples(!samples);
 $('#lines').onclick=()=>{
   twoLines=!twoLines;
   $('#lines').setAttribute('aria-pressed',twoLines);$('#lines').textContent='표어: '+(twoLines?'두 줄':'한 줄');
-  slots.filter(s=>s.kind==='banner').forEach(s=>{s.src=artwork(s);if(s.displayKind!=='common')s.artNodes.forEach(el=>el.setAttribute('href',s.src))});
+  slots.filter(s=>s.kind==='banner').forEach(s=>{s.src=artwork(s);if(s.displayKind!=='common'&&(!s.owner||s.owner.demo))s.artNodes.forEach(el=>el.setAttribute('href',s.src))});
 };
 $('#pause').onclick=()=>{paused=!paused;$('#pause').setAttribute('aria-pressed',paused);$('#pause').textContent=paused?'움직임 재개':'움직임 정지';};
 $('#indices').onclick=()=>{numbered=!numbered;labels.forEach(e=>e.setAttribute('visibility',numbered?'visible':'hidden'));$('#indices').setAttribute('aria-pressed',numbered)};
-let colorIndex=1;
 const colorPresets=[['original','원본'],['clear','선명'],['vivid','생동감']];
 $('#color').onclick=()=>{colorIndex=(colorIndex+1)%colorPresets.length;const [value,label]=colorPresets[colorIndex];scene.setAttribute('data-color',value);$('#color').textContent='색감: '+label;};
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('#status').textContent='이 브라우저에서는 전체화면 버튼이 지원되지 않습니다.';}catch(e){$('#status').textContent='전체화면을 사용할 수 없습니다.'}};
@@ -241,14 +356,34 @@ $('#close').onclick=closeWork;$('#modal').onclick=e=>{if(e.target===$('#modal'))
 scene.addEventListener('pointerdown',e=>{if(studentPreview)return;dragMoved=false;if(target.z<=1.01)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:target.cx,cy:target.cy};});
 scene.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6&&!dragMoved){dragMoved=true;scene.setPointerCapture(e.pointerId);scene.classList.add('dragging')}if(dragMoved){let b=bounds(camera),s=Math.max(b.w/scene.clientWidth,b.h/scene.clientHeight);target.cx=clamp(drag.cx-dx*s,b.w/2,W-b.w/2);target.cy=clamp(drag.cy-dy*s,b.h/2,H-b.h/2);currentName='자유 확대';updateStatus();}});
 function endDrag(){drag=null;scene.classList.remove('dragging');setTimeout(()=>{dragMoved=false},0)}scene.addEventListener('pointerup',endDrag);scene.addEventListener('pointercancel',endDrag);
-scene.addEventListener('wheel',e=>{e.preventDefault();if(studentPreview)return;target.z=clamp(target.z+(e.deltaY<0?.12:-.12),1,3);if(target.z===1){target.cx=973;target.cy=404}$('#zoom').value=target.z;$('#zoomValue').textContent=target.z.toFixed(1)+'×';currentName=target.z===1?'전체 마을':'자유 확대';updateStatus()},{passive:false});
+scene.addEventListener('wheel',e=>{e.preventDefault();if(studentPreview)return;target.z=clamp(target.z+(e.deltaY<0?.12:-.12),1,3);if(target.z===1){target.cx=W/2;target.cy=H/2}$('#zoom').value=target.z;$('#zoomValue').textContent=target.z.toFixed(1)+'×';currentName=target.z===1?'전체 마을':'자유 확대';updateStatus()},{passive:false});
 function frame(now){const dt=Math.min(50,now-last);last=now;if(!paused&&!openWork)elapsed+=dt;
 let smooth=1-Math.pow(.001,dt/1000);for(const key of ['cx','cy','z'])camera[key]+=(target[key]-camera[key])*smooth;
 let b=bounds(camera);scene.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));
-float.setAttribute('transform','translate('+(623+Math.sin(elapsed/2500)*5)+' '+(9+Math.sin(elapsed/2100)*3)+') rotate('+Math.sin(elapsed/3300)*.7+' 123 54)');
-buses.forEach((g,i)=>{const length=W+310;let x=W+40-((elapsed*.043+(i+.26)*length/3)%length);let scale=1.04-.000105*clamp(x,0,W);let y=738-.056*clamp(x,0,W);g.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')')});requestAnimationFrame(frame)}
+moveObjects();requestAnimationFrame(frame)}
+function moveObjects(){
+ if(townTheme==='future'){
+  const length=W+430,offsets=[60,1460,790],ys=[8,5,8];
+  buses.forEach((outer,i)=>{const x=((offsets[i]+430-elapsed*.027)%length+length)%length-430;outer.setAttribute('transform','translate('+x+' '+(ys[i]+Math.sin(elapsed/2400+i*1.8)*2.1)+')')});
+  return;
+ }
+ if(!float)return;
+ if(townTheme==='spring'){
+  float.setAttribute('transform','translate('+(623+Math.sin(elapsed/2500)*5)+' '+(9+Math.sin(elapsed/2100)*3)+') rotate('+Math.sin(elapsed/3300)*.7+' 123 54)');
+  buses.forEach((g,i)=>{const length=W+310;let x=W+40-((elapsed*.043+(i+.26)*length/3)%length);let scale=1.04-.000105*clamp(x,0,W);let y=738-.056*clamp(x,0,W);g.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')')});
+ }else if(townTheme==='forest'){
+  float.setAttribute('transform','translate('+(1180+Math.sin(elapsed/2500)*5)+' '+(8+Math.sin(elapsed/2100)*2.5)+') rotate('+Math.sin(elapsed/3300)*.55+' 157 71)');
+  const length=W+810,tx=((570+810-elapsed*.035)%length+length)%length-810;buses[0].setAttribute('transform','translate('+tx+' 758)');
+ }else{
+  float.setAttribute('transform','translate('+(1107+Math.sin(elapsed/2500)*5)+' '+(4+Math.sin(elapsed/2100)*2.5)+') rotate('+Math.sin(elapsed/3300)*.55+' 155 62)');
+  buses.forEach((outer,i)=>{const length=W+385,spacing=length/3;const x=((80+i*spacing+385-elapsed*.031)%length+length)%length-385;
+   const y=786+Math.sin(elapsed/1700+i*1.8)*1.8;outer.setAttribute('transform','translate('+x+' '+y+') rotate('+Math.sin(elapsed/1900+i*1.6)*.5+' 150 -5)');
+   wakes[i].setAttribute('opacity',.32+.10*Math.sin(elapsed/800+i));
+  });
+ }
+}
 function slotBox(s){
- if(s.circle){const [x,y,r]=s.circle;return {x:x-r,y:y-r,w:2*r,h:2*r};}
+ if(s.circle){const [x,y,r]=s.circle,ry=s.ry??r;return {x:x-r,y:y-ry,w:2*r,h:2*ry};}
  if(s.cloth){const [x,y,w,h]=s.cloth;return {x,y,w,h};}
  const xs=s.p.map(p=>p[0]),ys=s.p.map(p=>p[1]);
  return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
@@ -264,14 +399,13 @@ function renderStudentCloseup(){
  const s=previewSlot;
  // The selected moving object is held at a fixed, fully visible position.
  // Other vehicles are hidden, and artwork is never displayed as an entire town.
- $('#balloonLayer').setAttribute('visibility',s.id===21?'visible':'hidden');
- buses.forEach((g,i)=>g.setAttribute('visibility',s.id===22+i?'visible':'hidden'));
+ $('#balloonLayer').setAttribute('visibility',s.id===21&&townTheme!=='future'?'visible':'hidden');
+ buses.forEach((g,i)=>g.setAttribute('visibility',(townTheme==='forest'?s.id>=22:s.id===22+i)?'visible':'hidden'));
  let box,margin;
- if(s.id===21){
-  float.setAttribute('transform','translate(623 9)');box={x:623,y:9,w:246,h:108};margin=1.26;
+ if(s.id===21&&townTheme!=='future'){
+  if(townTheme==='forest'){float.setAttribute('transform','translate(1180 8)');box={x:1180,y:8,w:315,h:143};}else if(townTheme==='seaside'){float.setAttribute('transform','translate(1107 4)');box={x:1107,y:4,w:310,h:124};}else{float.setAttribute('transform','translate(623 9)');box={x:623,y:9,w:246,h:108};}margin=1.26;
  }else if(s.id>=22){
-  buses[s.id-22].setAttribute('transform','translate(1080 677) scale(.93)');
-  box={x:1080,y:677-112*.93,w:244*.93,h:112*.93};margin=1.20;
+  if(townTheme==='forest'){const b=slotBox(s),k=810/2140,x=840-(b.x+b.w/2-20)*k,h=810*365/2140;buses[0].setAttribute('transform','translate('+x+' 758)');box={x:708,y:758-h,w:264,h};}else if(townTheme==='future'){const i=s.id-22,w=i===2?260:390,h=i===2?183:390*[480/1170,520/1180][i],x=(W-w)/2;buses[i].setAttribute('transform','translate('+x+' 8)');box={x,y:8,w,h};}else if(townTheme==='seaside'){const h=[403/904,418/908,435/920][s.id-22]*300;buses[s.id-22].setAttribute('transform','translate(840 786)');box={x:840,y:786-h,w:300,h};}else{buses[s.id-22].setAttribute('transform','translate(1080 677) scale(.93)');box={x:1080,y:677-112*.93,w:244*.93,h:112*.93};}margin=1.20;
  }else{
   box=slotBox(s);margin=s.circle?2.15:s.kind==='portrait'?1.82:1.75;
  }
@@ -285,19 +419,20 @@ if(studentPreview){
  window.addEventListener('message',e=>{
   if(e.source!==window.parent||!e.data||e.data.type!=='town-student-preview')return;
   const {id,src}=e.data,s=slots.find(v=>v.id===id);
-  if(!s||typeof src!=='string'||!src.startsWith('data:image/png;base64,')||src.length>6000000)return;
-  images.forEach(g=>g.setAttribute('visibility','hidden'));
+  if(normalizeTheme(e.data.theme)!==townTheme||!s||typeof src!=='string'||!src.startsWith('data:image/png;base64,')||src.length>6000000)return;
+  slots.forEach(v=>setSlotVisible(v,false));
   s.src=src;s.artNodes.forEach(n=>n.setAttribute('href',src));
-  images[slots.indexOf(s)].setAttribute('visibility','visible');
+  setSlotVisible(s,true);
   previewSlot=s;renderStudentCloseup();
  });
 }
-Promise.all(['assets/town.png','assets/buses.png','assets/balloon.png'].map(src=>new Promise((resolve,reject)=>{let i=new Image;i.onload=resolve;i.onerror=()=>reject(src);i.src=src}))).then(()=>{if(studentPreview){previewAssetsReady=true;renderStudentCloseup()}else{$('#loading').hidden=true;requestAnimationFrame(frame)}}).catch(src=>{$('#loading').textContent='이미지를 불러올 수 없습니다. 압축을 풀고 index.html을 실행해 주세요. ('+src+')'});
+prepareTown(townTheme,true);
+if(!studentPreview)requestAnimationFrame(frame);
 </script>
 <script src="firebase-config.js"></script>
-<script src="firebase-live.js"></script>
+<script src="firebase-live.js?v=027"></script>
 <script src="qr-code.js"></script>
-<script src="town-export.js"></script>
-<script src="teacher.js?v=025"></script>
+<script src="town-export.js?v=027"></script>
+<script src="teacher.js?v=027"></script>
 <script src="jh-brand.js?v=025"></script>
 </body></html>

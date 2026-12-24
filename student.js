@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const live=TownDB.live;
 const canvas=$('#canvas'), ctx=canvas.getContext('2d'), layer=document.createElement('canvas'), paint=layer.getContext('2d');
 const clone=v=>JSON.parse(JSON.stringify(v)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const CATALOG=[
+const SPRING_CATALOG=[
  {id:'building',name:'건물 전광판',ids:[1,2,3,4],shape:'wide'},
  {id:'stop',name:'버스정류장 광고판',ids:[8,9,10,11],shape:'portrait'},
  {id:'stand',name:'거리 입간판',ids:[16,17,18],shape:'portrait'},
@@ -13,6 +13,14 @@ const CATALOG=[
  {id:'bus',name:'움직이는 버스 광고판',ids:[22,23,24],shape:'banner'},
  {id:'park',name:'공원 원형 팻말',ids:[12,13,14,15],shape:'circle'}
 ];
+const SEASIDE_CATALOG=SPRING_CATALOG.map(c=>({...c,name:({building:'건물 옥외 간판',stop:'해변 광고판',stand:'거리 입간판',festival:'축제 무대',street:'거리 현수막',balloon:'풍선 현수막',bus:'움직이는 유람선 광고판',park:'원형 팻말'})[c.id]}));
+const FOREST_CATALOG=SPRING_CATALOG.map(c=>({...c,name:({building:'버섯집·나무집 간판',stop:'숲길 광고판',stand:'숲속 입간판',festival:'축제 무대',street:'숲속 현수막',balloon:'풍선 현수막',bus:'움직이는 기차 광고판',park:'원형 팻말'})[c.id]}));
+const FUTURE_CATALOG=SPRING_CATALOG.map(c=>({...c,ids:c.id==='street'?[5,6,7,21]:c.id==='balloon'?[24]:c.id==='bus'?[22,23]:c.ids,name:({building:'건물 디지털 전광판',stop:'광장 디지털 광고판',stand:'디지털 안내판',festival:'디지털 축제 무대',street:'디지털 표어 전광판',balloon:'UFO 홀로그램',bus:'움직이는 광고 비행선',park:'원형 디지털 로고판'})[c.id]}));
+const THEME_CATALOGS={spring:SPRING_CATALOG,seaside:SEASIDE_CATALOG,forest:FOREST_CATALOG,future:FUTURE_CATALOG};
+let activeTheme='spring',CATALOG=SPRING_CATALOG;
+function configureStudentTheme(key){
+ activeTheme=normalizeTheme(key);CATALOG=THEME_CATALOGS[activeTheme];
+}
 const allowed={poster:['building','stop','stand','festival'],banner:['street','balloon','bus'],logo:['park']};
 const colors=['#ffffff','#fff6d3','#f4c94e','#f48b62','#e54848','#f7a5cd','#af83cc','#8ec5f0','#245eae','#5aaad0','#aee0b9','#64b65d','#28774b','#79583f','#24272d'];
 let student=null,kind=null,slot=null,category=null,round=false,W=900,H=900;
@@ -39,8 +47,8 @@ function refreshTypeAvailability(){
 }
 function onClassMeta(m){
  if(!student||!session)return;
- if(!m||m.epoch!==session.epoch){
-  clearDraft();stopStudentWatch();student=null;slot=null;session=null;slotOccupancy={};submitted=false;busy=false;closeSubmitNotice();closeEntryConfirm();go('welcome');toast('수업 데이터가 초기화되었어요. 다시 참여해 주세요.');return;
+ if(!m||m.epoch!==session.epoch||normalizeTheme(m.theme)!==activeTheme){
+  clearDraft();stopStudentWatch();student=null;slot=null;session=null;slotOccupancy={};submitted=false;busy=false;closeSubmitNotice();closeEntryConfirm();go('welcome');toast('수업 설정이 바뀌었어요. 다시 참여해 주세요.');return;
  }
  session=m;
  if(m.status==='ended'&&currentScreen!=='finished'){
@@ -76,11 +84,13 @@ $('#confirmYes').onclick=async()=>{
  try{
   let joined=null;if(live)joined=await TownDB.joinStudent(selectedEntry.c,selectedEntry.n);
   student=selectedEntry;session=joined?.meta||null;slotOccupancy={};
+  const params=new URLSearchParams(location.search),demoKey=+params.get('demoClass')===student.c?params.get('demoTheme'):null;
+  configureStudentTheme(live?session?.theme:demoKey||demoThemeForClass(student.c));
   if(live&&session)try{
    const prefix='town-draft:'+student.c+':',keep=prefix+session.epoch+':';
    Object.keys(localStorage).filter(key=>key.startsWith(prefix)&&!key.startsWith(keep)).forEach(key=>localStorage.removeItem(key));
   }catch(_){}
-  closeEntryConfirm();$('#identity').textContent='6학년 '+student.c+'반 · '+student.n+'번';
+  closeEntryConfirm();$('#identity').textContent='6학년 '+student.c+'반 · '+student.n+'번 · '+TOWN_THEMES[activeTheme].label;
   if(live&&joined?.person.slot!=='0'){
    const id=+joined.person.slot,c=CATALOG.find(v=>v.ids.includes(id));kind=Object.keys(allowed).find(k=>allowed[k].includes(c.id));
    prepareEditor(c,id);
@@ -109,8 +119,8 @@ $$('[data-go]').forEach(b=>b.onclick=async()=>{
 });
 $$('[data-kind]').forEach(b=>b.onclick=()=>{if(b.disabled||busy)return;kind=b.dataset.kind;showPlaces();go('place')});
 // Each category uses a close crop of the actual diorama source, not a generic icon.
-const TOWN_CROP_IMAGE='<image href="assets/town.png" x="0" y="0" width="1946" height="808"/>';
-const placePhotoSpecs={
+const SPRING_CROP_IMAGE='<image href="assets/town.png" x="0" y="0" width="1946" height="808"/>';
+const springPhotoSpecs={
  building:{view:'1185 155 235 147'},
  stop:{view:'684 493 176 110'},
  stand:{view:'1082 332 176 110'},
@@ -120,8 +130,47 @@ const placePhotoSpecs={
  bus:{view:'1050 540 315 197',extra:'<g transform="translate(1080 677) scale(.93)"><svg x="0" y="-112" width="244" height="112" viewBox="100 100 820 390" preserveAspectRatio="none" overflow="hidden"><image href="assets/buses.png" x="0" y="0" width="1024" height="1536"/></svg></g>'},
  park:{view:'516 459 144 90'}
 };
+const seasideCrop='<image href="assets/seaside/town.png" x="0" y="0" width="1944" height="809"/>';
+const seasidePhotoSpecs={
+ building:{view:'80 270 230 144'},
+ stop:{view:'584 418 118 135'},
+ stand:{view:'88 490 112 130'},
+ festival:{view:'1290 294 360 225'},
+ street:{view:'320 140 280 165',extra:'<rect x="338" y="177" width="242" height="48" fill="#f4e9d5" stroke="#a79e89" stroke-width=".8"/>'},
+ balloon:{view:'1092 0 340 168',extra:'<svg x="1107" y="4" width="310" height="124" viewBox="324 49 1520 616" overflow="visible"><image href="assets/seaside/balloon.png" x="0" y="0" width="2172" height="724"/></svg>'},
+ bus:{view:'815 620 350 189',extra:'<svg x="840" y="652" width="300" height="134" viewBox="60 87 904 403" overflow="hidden"><image href="assets/seaside/boats.png" x="0" y="0" width="1024" height="1536"/></svg>'},
+ park:{view:'671 379 111 100'}
+};
+const forestPhotoSpecs={
+ building:{view:'20 255 265 165'},
+ stop:{view:'512 385 145 168'},
+ stand:{view:'198 466 152 165'},
+ festival:{view:'1265 308 328 205'},
+ street:{view:'184 83 402 185',extra:'<rect x="211" y="122" width="348" height="68" fill="#f4e9d5" stroke="#a79e89"/>'},
+ balloon:{view:'1155 0 365 174',extra:'<svg x="1180" y="8" width="315" height="143" viewBox="260 175 1255 570" overflow="hidden"><image href="assets/forest/balloon.png" width="1774" height="887"/></svg>'},
+ bus:{view:'570 585 810 185',extra:'<svg x="570" y="619.85" width="810" height="138.15" viewBox="20 155 2140 365" overflow="hidden"><image href="assets/forest/train.png" width="2172" height="724"/></svg>'},
+ park:{view:'667 467 115 115'}
+};
+const futurePhotoSpecs={
+ building:{view:'760 308 300 184'},
+ stop:{view:'265 542 240 150'},
+ stand:{view:'1744 500 200 125'},
+ festival:{view:'1358 484 144 90'},
+ street:{view:'380 421 205 128'},
+ balloon:{view:'750 0 350 211',extra:'<g transform="translate(795 8)"><path d="M110 103L150 103L250 132L10 132Z" fill="#9be9ff" opacity=".65"/><svg x="14" y="0" width="232" height="112.43" viewBox="120 205 1300 630" overflow="hidden"><image href="assets/future/ufo.png" width="1536" height="1024"/></svg><rect x="9" y="131" width="242" height="51" rx="2" fill="#e3f8ff" stroke="#59dfff" stroke-width="3"/></g>'},
+ bus:{view:'60 0 430 190',extra:'<svg x="80" y="8" width="390" height="160" viewBox="40 12 1170 480" overflow="hidden"><image href="assets/future/airships.png" width="1247" height="1261"/></svg>'},
+ park:{view:'704 582 141 88'}
+};
 function placePhoto(c){
- const p=placePhotoSpecs[c.id];return '<svg class="place-photo" viewBox="'+p.view+'" role="img" aria-label="'+c.name+'">'+TOWN_CROP_IMAGE+(p.extra||'')+'</svg>';
+ const p=({spring:springPhotoSpecs,seaside:seasidePhotoSpecs,forest:forestPhotoSpecs,future:futurePhotoSpecs})[activeTheme][c.id];
+ const t=TOWN_THEMES[activeTheme],bg='<image href="'+t.background+'" x="0" y="0" width="'+t.width+'" height="'+t.height+'"/>';
+ // On the dense future-city map, the SVG's letterbox must not reveal scenery
+ // outside the representative photo crop (e.g. a second screen beside a portrait).
+ if(activeTheme==='future'){
+  const [x,y,w,h]=p.view.split(' ').map(Number),id='future-photo-clip-'+c.id;
+  return '<svg class="place-photo" viewBox="'+p.view+'" role="img" aria-label="'+c.name+'" style="background:#dae9f3"><defs><clipPath id="'+id+'" clipPathUnits="userSpaceOnUse"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><g clip-path="url(#'+id+')">'+bg+(p.extra||'')+'</g></svg>';
+ }
+ return '<svg class="place-photo" viewBox="'+p.view+'" role="img" aria-label="'+c.name+'">'+bg+(p.extra||'')+'</svg>';
 }
 function showPlaces(){
  const grid=$('#placeGrid');grid.replaceChildren();grid.dataset.count=allowed[kind].length;
@@ -151,7 +200,7 @@ async function reserve(c){
  finally{busy=false;if(currentScreen==='place')showPlaces();}
 }
 function prepareEditor(c,id){
- category=c;slot=TOWN_SLOTS.find(s=>s.id===id);round=!!slot.circle;bitmapCache=null;
+ category=c;slot=TOWN_THEMES[activeTheme].slots.find(s=>s.id===id);round=!!slot.circle;bitmapCache=null;
  const ratio=slotRatio(slot);W=ratio>=1?1000:Math.round(1000*ratio);H=ratio>=1?Math.round(1000/ratio):1000;
  canvas.width=layer.width=W;canvas.height=layer.height=H;
  model=emptyModel();undoStack=[];redoStack=[];selected=-1;gesture=null;submitted=false;previewData=null;$('#leaveEditor').disabled=false;
@@ -382,14 +431,14 @@ $('#newText').onclick=()=>{
  setTool('text');
 };
 $('#addText').onclick=()=>{
- const t=$('#textValue').value.trim();if(!t){toast('먼저 문구를 입력해 주세요.');return}if(slot.kind==='banner'&&t.split('\n').length>2){toast('현수막과 버스 표어는 두 줄까지 입력해 주세요.');return}
+ const t=$('#textValue').value.trim();if(!t){toast('먼저 문구를 입력해 주세요.');return}if(slot.kind==='banner'&&t.split('\n').length>2){toast('표어는 두 줄까지 입력해 주세요.');return}
  let o={type:'text',text:t,font,size:textSize,color,x:W/2,y:H/2,scale:1,angle:0},m=textMetrics(o);
  o.size=Math.max(8,Math.floor(o.size*Math.min(1,W*.84/m.w,H*.75/m.h)));remember();model.objects.push(o);selected=model.objects.length-1;$('#textValue').value='';setTool('select');
 };
 $('#applyTextEdit').onclick=()=>{
  const o=selectedObject(),t=$('#editTextValue').value.trim();
  if(!o||o.type!=='text'||!t)return;
- if(slot.kind==='banner'&&t.split('\n').length>2){toast('현수막과 버스 표어는 두 줄까지 입력해 주세요.');return}
+ if(slot.kind==='banner'&&t.split('\n').length>2){toast('표어는 두 줄까지 입력해 주세요.');return}
  if(o.text===t)return;remember();o.text=t;$('#editTextValue').value=t;const m=textMetrics(o);
  o.size=Math.max(8,Math.floor(o.size*Math.min(1,W*.84/(m.w*o.scale),H*.75/(m.h*o.scale))));render();updateSettings();
 };
@@ -414,7 +463,7 @@ $('#leaveEditor').onclick=async()=>{
  else{selected=-1;go('place')}
 };
 const iframe=$('#townPreview');
-function sendPreview(){if(previewData&&iframe.contentWindow)iframe.contentWindow.postMessage({type:'town-student-preview',id:slot.id,src:previewData},'*')}
+function sendPreview(){if(previewData&&slot&&iframe.contentWindow)iframe.contentWindow.postMessage({type:'town-student-preview',id:slot.id,src:previewData,theme:activeTheme},'*')}
 iframe.addEventListener('load',sendPreview);
 $('#previewBtn').onclick=()=>{
  finishTint();finishShapeStroke();
@@ -427,7 +476,8 @@ $('#previewBtn').onclick=()=>{
  $('#editAgain').textContent='작품 수정';$('#submitTest').textContent=submitted?'수정본 제출하기':'제출하기';$('#submitTest').disabled=false;
  $('#previewTestNote').hidden=true;
  go('preview');
- if(!iframe.getAttribute('src'))iframe.src='index.html?studentPreview=1';else sendPreview();
+ const previewUrl='index.html?studentPreview=1&theme='+activeTheme+'&v=027';
+ if(iframe.getAttribute('src')!==previewUrl)iframe.src=previewUrl;else sendPreview();
 };
 $('#editAgain').onclick=()=>{if(submitted)$('#leaveEditor').disabled=true;go('editor')};
 function showSubmitNotice(wasSubmitted){

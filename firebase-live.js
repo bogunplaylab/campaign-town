@@ -45,12 +45,21 @@
  async function ensureClass(c){
   const cx=await connect('board'),p=path(c,'meta');
   let m=await read(cx,p);
-  if(!m){try{await write(cx,p,{epoch:newEpoch(),expected:22,status:'open'})}catch(e){m=await read(cx,p);if(!m)throw e}}
+  if(!m){try{await write(cx,p,{epoch:newEpoch(),expected:22,status:'open',theme:+c>=3?'seaside':'spring'})}catch(e){m=await read(cx,p);if(!m)throw e}}
   else if(m.status==='waiting')await patch(cx,p,{status:'open'});
   return read(cx,p);
  }
  async function setMeta(c,change){const cx=await connect('board');return patch(cx,path(c,'meta'),change);}
- async function resetClass(c,expected,email,password){
+ async function setTheme(c,theme){
+  if(!['spring','seaside','forest','future'].includes(theme))throw fail('마을 테마를 확인해 주세요.','theme');
+  const cx=await connect('board'),p=path(c,'meta'),m=await read(cx,p);
+  if(!m||m.status==='ended')throw fail('학급을 초기화한 후 마을을 변경해 주세요.','theme-locked');
+  if((['spring','seaside','forest','future'].includes(m.theme)?m.theme:'spring')===theme)return m;
+  try{await patch(cx,p,{theme,epoch:newEpoch()});}
+  catch(e){if(/permission.denied|PERMISSION_DENIED/i.test(e?.code+' '+e?.message))throw fail('학생 참여 후에는 마을을 변경할 수 없습니다. 또는 Firebase 규칙을 업데이트해 주세요.','theme-locked');throw e;}
+  return read(cx,p);
+ }
+ async function resetClass(c,expected,email,password,theme){
   const [A,U,D]=await init('board');
   const existing=A.getApps().find(app=>app.name==='town-reset-admin-v1'),app=existing||A.initializeApp(global.TOWN_FIREBASE_CONFIG,'town-reset-admin-v1');
   const auth=U.getAuth(app);await U.setPersistence(auth,U.inMemoryPersistence);
@@ -59,7 +68,7 @@
    const cred=await U.signInWithEmailAndPassword(auth,email,password);signed=true;
    if(cred.user.uid!==ADMIN_UID)throw fail('초기화 권한이 있는 교사 계정이 아닙니다.','admin');
    const db=D.getDatabase(app);
-   await D.set(D.ref(db,classPath(c)),{meta:{epoch:newEpoch(),expected,status:'waiting'}});
+   await D.set(D.ref(db,classPath(c)),{meta:{epoch:newEpoch(),expected,status:'waiting',theme:['spring','seaside','forest','future'].includes(theme)?theme:'spring'}});
   }catch(e){if(e?.townCode)throw e;if(String(e?.code).startsWith('auth/'))throw fail('교사 계정 이메일 또는 비밀번호를 확인해 주세요.','admin-auth');throw e;}
   finally{if(signed||auth.currentUser)await U.signOut(auth).catch(()=>{});}
  }
@@ -139,5 +148,5 @@
   let closed=false,off=null;connect(name).then(cx=>{if(!closed)off=watch(cx,'.info/connected',v=>callback(v===true),()=>callback(false))}).catch(()=>callback(false));
   return()=>{closed=true;off?.()};
  }
- global.TownDB={live,connect,normalizeError,boardLogin,ensureClass,setMeta,resetClass,readMeta,joinStudent,reserveSlot,releaseSlot,releaseStudent,submit,subscribe,subscribeConnection};
+ global.TownDB={live,connect,normalizeError,boardLogin,ensureClass,setMeta,setTheme,resetClass,readMeta,joinStudent,reserveSlot,releaseSlot,releaseStudent,submit,subscribe,subscribeConnection};
 })(window);

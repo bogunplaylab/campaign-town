@@ -91,3 +91,5 @@ body.student-preview>.teacher-overlay,body.student-preview>#galleryDock{display:
 .arrival-leader{fill:none;stroke:#fff1a7;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 1px 2px #573f1f)}
 .arrival-badge rect{fill:#184333;stroke:#ffdf7d;stroke-width:2.5;filter:drop-shadow(0 2px 3px #2c231d99)}
 .arrival-badge text{font-family:system-ui,-apple-system,"Malgun Gothic","Noto Sans KR",sans-serif;font-weight:800;fill:#fffcec}
+
+.theme-select{margin:8px 0 0}.theme-controls{margin-top:9px}#themeSelect:disabled{opacity:.75}

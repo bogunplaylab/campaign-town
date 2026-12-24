@@ -2,7 +2,8 @@
 if(!studentPreview){
  const el=id=>document.getElementById(id);
  const live=TownDB.live;
- const sessions=Object.fromEntries([1,2,3,4].map(n=>[n,{expected:22,ids:[],ended:false,status:'open',epoch:null,works:{},ready:!live}]));
+ const sessions=Object.fromEntries([1,2,3,4].map(n=>[n,{expected:22,ids:[],ended:false,status:'open',epoch:null,works:{},ready:!live,theme:live?'spring':demoThemeForClass(n),people:0,peopleReady:!live}]));
+ let themeBusy=false;
  let classNo=1,confirmAction=null,gallery=false,exporting=false,exportGeneration=0,downloadURL=null,boardConnected=!live,switching=false,classWatch=[],classGeneration=0,toastTimer,resetClassNo=null,resetBusy=false;
  const studentUrl=/^https?:$/.test(location.protocol)?new URL("student.html",location.href).href:null;
  const state=()=>sessions[classNo];
@@ -64,7 +65,7 @@ if(!studentPreview){
   if(!arrivalFrame)arrivalFrame=requestAnimationFrame(renderArrivals);
  }
  function worldPolygon(slot){
-  if(slot.circle){const [x,y,r]=slot.circle;return Array.from({length:32},(_,i)=>{const a=i*Math.PI/16;return [x+Math.cos(a)*r,y+Math.sin(a)*r]});}
+  if(slot.circle){const [x,y,r]=slot.circle,ry=slot.ry??r;return Array.from({length:32},(_,i)=>{const a=i*Math.PI/16;return [x+Math.cos(a)*r,y+Math.sin(a)*ry]});}
   if(slot.cloth){const [x,y,w,h]=slot.cloth;return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];}
   return slot.p;
  }
@@ -80,7 +81,7 @@ if(!studentPreview){
   const occupied=[];
   for(const [id,fx] of activeArrivals){
    const {slot}=fx,dt=Math.min(80,Math.max(0,now-fx.last));fx.last=now;
-   if(gallery||state().ended||slot.displayKind!=='student'||slot.owner?.studentNo!==fx.studentNo||now-fx.created>22000){clearEffect(id);continue;}
+   if(gallery||state().ended||slot.displayKind!=='student'||slot.owner?.studentNo!==fx.studentNo||now-fx.created>(slot.id>=22?110000:22000)){clearEffect(id);continue;}
    const matrix=slot.group.getScreenCTM();if(!matrix)continue;
    const pts=worldPolygon(slot).map(([x,y])=>[matrix.a*x+matrix.c*y+matrix.e-host.left,matrix.b*x+matrix.d*y+matrix.f-host.top]);
    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
@@ -126,7 +127,7 @@ if(!studentPreview){
  }
 
  // Shared town graphics use a restrained, consistent palette rather than student-like samples.
- function commonArtwork(slot){
+ function springCommonArtwork(slot){
   const width=800,height=slot.cloth?Math.round(800*slot.cloth[3]/slot.cloth[2]):slot.kind==='banner'?200:slot.kind==='portrait'?1200:slot.kind==='logo'?800:450;
   const ivory='#f4efdf',green='#365a43',trim='#b9c5a9';
   let body='<rect width="'+width+'" height="'+height+'" fill="'+ivory+'"/>';
@@ -145,6 +146,26 @@ if(!studentPreview){
   }
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,Apple SD Gothic Neo,Malgun Gothic,Noto Sans CJK KR,sans-serif">'+body+'</svg>');
  }
+ function seasideCommonArtwork(slot){
+  const width=800,height=Math.round(width/physicalRatio(slot));
+  const ivory='#f4efdf',green='#365a43',trim='#b9c5a9';
+  let body='<rect width="'+width+'" height="'+height+'" fill="'+ivory+'"/>';
+  const leaf='<path d="M50 86V49" fill="none" stroke="'+green+'" stroke-width="4" stroke-linecap="round"/><path d="M50 60C17 57 9 37 10 15C32 15 50 31 50 60Z M50 60C53 32 70 14 90 15C90 43 76 56 50 60Z" fill="'+green+'"/>';
+  const sprout=(x,y,scale)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+leaf+'</g>';
+  const txt=(y,size,label,weight=700)=>'<text x="400" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="'+green+'" font-size="'+size+'" font-weight="'+weight+'">'+label+'</text>';
+  if(slot.kind==='logo'){
+   body+='<circle cx="400" cy="400" r="350" fill="none" stroke="'+trim+'" stroke-width="18"/>'+sprout(135,125,5.3);
+  }else if(slot.kind==='banner'){
+   const size=bannerTextSize(['우리 반 금연 캠페인'],height);
+   body+='<rect x="13" y="13" width="774" height="'+(height-26)+'" fill="none" stroke="'+trim+'" stroke-width="4"/>'+txt(height/2,Math.min(size,74),'우리 반 금연 캠페인');
+  }else if(slot.kind==='portrait'){
+   body+='<rect x="24" y="24" width="752" height="'+(height-48)+'" fill="none" stroke="'+trim+'" stroke-width="7"/>'+sprout(225,height*.10,Math.min(3.5,height*.003))+txt(height*.54,Math.min(112,height*.10),'금연 캠페인')+txt(height*.675,Math.min(112,height*.10),'축제 안내')+'<path d="M190 '+(height*.8125)+'H610" stroke="'+trim+'" stroke-width="12" stroke-linecap="round"/>';
+  }else {
+   body+='<rect x="13" y="13" width="774" height="'+(height-26)+'" fill="none" stroke="'+trim+'" stroke-width="5"/>'+txt(height*.3622,Math.min(100,height*.23),'금연 캠페인')+txt(height*.6533,Math.min(90,height*.20),'축제 안내');
+  }
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,Apple SD Gothic Neo,Malgun Gothic,Noto Sans CJK KR,sans-serif">'+body+'</svg>');
+ }
+ function commonArtwork(slot){return townTheme==='spring'?springCommonArtwork(slot):seasideCommonArtwork(slot);}
  function resetExport(){
   exportGeneration++;
   if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=null}
@@ -153,7 +174,9 @@ if(!studentPreview){
   el('saveTown').disabled=!state().ended||exporting;
  }
  function refresh(){
-  const s=state(), bySlot=live?activeWorks(s):null;
+  const s=state();
+  if(townTheme!==s.theme){clearArrivals();prepareTown(s.theme);}
+  const bySlot=live?activeWorks(s):null;
   if(s.ended||s.status==='waiting'||gallery)clearArrivals();
   if(live)s.ids=Object.keys(bySlot).map(Number);
   const count=s.ids.length;
@@ -168,7 +191,7 @@ if(!studentPreview){
    const src=isCommon?slot.commonSrc:(live&&isStudent?displayed.image:slot.src);
    slot.displaySrc=isStudent?src:null;
    slot.artNodes.forEach(node=>{if(node.getAttribute('href')!==src)node.setAttribute('href',src)});
-   images[i].setAttribute('visibility',isStudent||isCommon?'visible':'hidden');
+   setSlotVisible(slot,isStudent||isCommon);
    slot.group.setAttribute('tabindex',isStudent?'0':'-1');
    slot.group.classList.toggle('slot-unavailable',!isStudent);
    if(isStudent){
@@ -184,19 +207,24 @@ if(!studentPreview){
   el('submissionBadge').innerHTML='제출 <b>'+count+' / '+s.expected+'</b>명';
   const statusText=live&&!boardConnected?'연결 확인 중':live&&!s.ready?'불러오는 중':s.status==='waiting'?'수업 준비 중':s.ended?'제작 종료':'제작 중';
   el('sessionBadge').textContent=statusText;
-  el('managerCount').textContent='6학년 '+classNo+'반 · '+count+' / '+s.expected+'명 제출'+(s.ended?' · 공통 디자인 '+(slots.length-count)+'곳':'');
+  el('managerCount').textContent='6학년 '+classNo+'반 · '+TOWN_THEMES[s.theme].label+' · '+count+' / '+s.expected+'명 제출'+(s.ended?' · 공통 디자인 '+(slots.length-count)+'곳':'');
   const progress=el('managerProgressFill');progress.style.width=Math.min(100,100*count/s.expected)+'%';
   progress.parentElement.setAttribute('aria-valuemax',s.expected);progress.parentElement.setAttribute('aria-valuenow',count);
   el('managerState').textContent=statusText;
   resetExport();
   el('manageClass').value=classNo;
   el('expectedCount').value=s.expected;
-  el('endBtn').disabled=s.ended||s.status==='waiting'||(live&&(!s.ready||!boardConnected||switching));
-  el('expectedCount').disabled=live&&(!s.ready||!boardConnected||switching);
-  el('resetBtn').disabled=live&&(!s.ready||!boardConnected||switching);
-  el('manageClass').disabled=switching;
+  el('endBtn').disabled=s.ended||s.status==='waiting'||themeBusy||(live&&(!s.ready||!boardConnected||switching));
+  el('expectedCount').disabled=themeBusy||(live&&(!s.ready||!boardConnected||switching));
+  el('resetBtn').disabled=themeBusy||(live&&(!s.ready||!boardConnected||switching));
+  el('manageClass').disabled=switching||themeBusy;
+  el('themeSelect').value=s.theme;
+  const themeLocked=s.ids.length>0||s.people>0||s.ended;
+  el('themeSelect').disabled=themeBusy||switching||themeLocked||(live&&(!s.ready||!s.peopleReady||!boardConnected));
+  el('themeStatus').textContent=themeLocked?'학생이 참여했거나 제작이 종료되었습니다. 초기화 후 변경할 수 있어요.':'학생이 참여하기 전에 마을을 선택해 주세요.';
+  el('studentOpenLink').href=live?'student.html':'student.html?demoClass='+classNo+'&demoTheme='+s.theme;
   el('startBtn').hidden=!(live&&s.status==='waiting');
-  el('startBtn').disabled=live&&(!s.ready||!boardConnected);
+  el('startBtn').disabled=themeBusy||(live&&(!s.ready||!boardConnected));
   el('endBtn').textContent=s.ended?'작업 종료됨':'작업 종료';
   el('demoNext').disabled=s.ended||count>=s.expected;
   el('samples').disabled=s.ended;
@@ -217,22 +245,25 @@ if(!studentPreview){
   s.ids.push(chosen.id);queueArrival(chosen,null);refresh();setView('all');
  }
  async function changeClass(n){
-  if(switching)return;
+  if(switching||themeBusy)return;
   clearArrivals();
   if(!live){classNo=n;setView('all');refresh();return}
   switching=true;const gen=++classGeneration;stopClassWatch();classNo=n;el('loginClass').value=n;setView('all');
-  const s=state();Object.assign(s,{ready:false,works:{},ids:[],ended:false,status:'waiting',epoch:null});refresh();
+  const s=state();Object.assign(s,{ready:false,works:{},ids:[],ended:false,status:'waiting',epoch:null,people:0,peopleReady:false});refresh();
   try{
    const m=await TownDB.ensureClass(n);if(gen!==classGeneration)return;
-   Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended'});refresh();
+   Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended',theme:normalizeTheme(m.theme)});refresh();
    let first=true;
    const watchError=e=>{if(gen!==classGeneration)return;s.ready=false;clearArrivals();refresh();notice('교사 화면 연결을 다시 확인해 주세요. PIN을 다시 입력하면 연결할 수 있습니다.');stopClassWatch();el('teacherGate').hidden=false;el('teacherPIN').focus();};
    classWatch.push(TownDB.subscribe('board',n,'meta',m=>{
     if(gen!==classGeneration)return;
-    if(!m){clearArrivals();Object.assign(s,{ready:false,works:{},ids:[],status:'waiting',epoch:null,ended:false});refresh();return;}
+    if(!m){clearArrivals();Object.assign(s,{ready:false,works:{},ids:[],status:'waiting',epoch:null,ended:false,people:0,peopleReady:false});refresh();return;}
     const changedEpoch=s.epoch!==m.epoch;if(changedEpoch){clearArrivals();s.works={};first=true;}
-    Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended'});
+    Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended',theme:normalizeTheme(m.theme)});
     refresh();
+   },watchError));
+   classWatch.push(TownDB.subscribe('board',n,'booking/people',people=>{
+    if(gen!==classGeneration)return;s.people=Object.keys(people||{}).length;s.peopleReady=true;refresh();
    },watchError));
    classWatch.push(TownDB.subscribe('board',n,'works',raw=>{
     if(gen!==classGeneration)return;
@@ -314,6 +345,17 @@ if(!studentPreview){
  };
 
  el('manageClass').onchange=async e=>{try{await changeClass(+e.target.value)}catch(err){errorNotice(err);el('teacherGate').hidden=false;el('pinError').textContent=TownDB.normalizeError(err);el('pinError').hidden=false;}};
+ el('themeSelect').onchange=async e=>{
+  const requested=normalizeTheme(e.target.value),s=state(),cls=classNo;
+  if(themeBusy||switching||s.ids.length||s.people||s.ended||requested===s.theme){refresh();return;}
+  themeBusy=true;refresh();
+  try{
+   if(live){const m=await TownDB.setTheme(cls,requested);if(cls!==classNo)return;
+    if(s.epoch!==m.epoch){clearArrivals();Object.assign(s,{epoch:m.epoch,theme:normalizeTheme(m.theme),works:{},ids:[]});}else s.theme=normalizeTheme(m.theme);
+   }else{s.theme=requested;try{localStorage.setItem('town-demo-theme-'+cls,requested);}catch(_){}}
+   refresh();setView('all');notice(TOWN_THEMES[requested].label+'로 설정했어요.');
+  }catch(err){errorNotice(err)}finally{themeBusy=false;refresh();}
+ };
  el('expectedCount').onchange=async e=>{const expected=clamp(Math.trunc(+e.target.value)||22,Math.max(1,state().ids.length),24);if(live){try{await TownDB.setMeta(classNo,{expected});}catch(err){errorNotice(err);refresh();}}else{state().expected=expected;refresh();}};
  el('demoNext').onclick=()=>{if(!live){closePanel();addDemo()}};
  el('samples').onclick=()=>{
@@ -335,7 +377,7 @@ if(!studentPreview){
   e.preventDefault();if(resetBusy||resetClassNo==null)return;
   resetBusy=true;el('adminResetSubmit').disabled=true;el('adminResetCancel').disabled=true;el('adminResetError').hidden=true;
   const email=el('adminEmail').value.trim(),password=el('adminPassword').value,cls=resetClassNo;
-  try{await TownDB.resetClass(cls,sessions[cls].expected,email,password);resetBusy=false;closeReset();notice('6학년 '+cls+'반 데이터 초기화 완료');setView('all');}
+  try{await TownDB.resetClass(cls,sessions[cls].expected,email,password,sessions[cls].theme);resetBusy=false;closeReset();notice('6학년 '+cls+'반 데이터 초기화 완료');setView('all');}
   catch(err){el('adminResetError').textContent=TownDB.normalizeError(err);el('adminResetError').hidden=false;el('adminPassword').value='';el('adminPassword').focus();}
   finally{resetBusy=false;el('adminResetSubmit').disabled=false;el('adminResetCancel').disabled=false;}
  };

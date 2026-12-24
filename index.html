@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 반 금연 캠페인 타운 · 교사용</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f5e9;--muted:#a6b9b2;--panel:#172c29;--line:#34524a;--accent:#d6e8ae;--pad:clamp(9px,1.5vw,20px)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101c1a;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--ink)}body{height:100dvh;display:flex;flex-direction:column}button,input{font:inherit}button{border:1px solid var(--line);background:#203a34;color:var(--ink);border-radius:9px;padding:9px 13px;white-space:nowrap;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ebf4b7;outline-offset:2px}button:hover{background:#2c4a42}button.active,button[aria-pressed=true]{background:var(--accent);color:#1b3529;border-color:var(--accent);font-weight:700}button:disabled{opacity:.45}header{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px var(--pad);background:#172a26;border-bottom:1px solid var(--line)}header h1{font-size:clamp(17px,2.2vw,25px);margin:0;letter-spacing:-.06em}header small{font-size:11px;color:var(--muted);display:block;margin-top:2px}header .tag{font-size:11px;color:#d9e4bd;background:#253b30;border-radius:7px;padding:6px 8px;white-space:nowrap}main{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;position:relative;background:#0b1815;overflow:hidden}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene.dragging{cursor:grabbing}#scene[data-color="clear"] .scenery{filter:saturate(1.14) contrast(1.07) brightness(1.015)}#scene[data-color="vivid"] .scenery{filter:saturate(1.24) contrast(1.12) brightness(1.025)}.slot-hit{cursor:pointer;outline:none}.slot-hit:focus .hitshape{stroke:#ffdf73;stroke-width:4;fill:rgba(255,223,115,.18)}.slot-hit:hover .hitshape{stroke:#fff6c5;stroke-width:3;fill:rgba(255,243,185,.14)}.status{position:absolute;left:12px;bottom:12px;color:#eef2e2;background:#152922dd;border:1px solid #ffffff22;border-radius:8px;padding:7px 10px;font-size:12px;pointer-events:none}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#142923;z-index:2}.loading[hidden]{display:none}body.student-preview header,body.student-preview #samples,body.student-preview #lines,body.student-preview #indices,body.student-preview #color,body.student-preview #fullscreen{display:none}body.student-preview footer{padding:5px 8px}body.student-preview .status{font-size:11px} .preview-highlight .hitshape{stroke:#ffe264!important;stroke-width:5!important;fill:none;animation:flashframe 1s ease-in-out 4}@keyframes flashframe{0%,100%{stroke-opacity:0}50%{stroke-opacity:1}}
+footer{flex-shrink:0;background:#172a26;padding:9px var(--pad) max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;justify-content:space-between}.group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.zoom{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.zoom input{width:clamp(65px,10vw,130px);accent-color:#d6e8ae}#zoomValue{min-width:32px;color:var(--ink);font-variant-numeric:tabular-nums}#modal{position:fixed;inset:0;z-index:4;background:#06110fde;display:none;align-items:center;justify-content:center;padding:25px}#modal.open{display:flex}.work{background:#1a302a;border:1px solid #49645b;border-radius:16px;max-width:95vw;max-height:95vh;display:flex;flex-direction:column;align-items:center;padding:13px;gap:10px;box-shadow:0 20px 80px #0008}.work-head{display:flex;align-items:center;justify-content:space-between;width:100%;gap:20px}.work-head h2{font-size:18px;margin:0}.work img{max-width:min(80vw,1000px);max-height:71vh;min-width:100px;object-fit:contain;background:#fffbe9;border-radius:3px}.work .hint{color:#b8c6c0;font-size:12px}.notice{font-size:12px;color:#b7c7bd}
+@media (max-width:850px){button{padding:8px 9px;font-size:12px}footer{justify-content:center;padding:7px 8px;gap:5px}.zoom input{width:80px}.status{font-size:10px}.notice{display:none}header h1{font-size:17px}.tag{display:none}}
+@media (orientation:portrait){header{padding:9px}main{min-height:160px}footer{padding:10px}.group{justify-content:center}.notice{display:block}}
+
+body.student-preview>header,body.student-preview>footer,body.student-preview .status{display:none!important}
+body.student-preview main{min-height:0}
+body.student-preview #scene{visibility:hidden;pointer-events:none;cursor:default}
+body.student-preview.preview-ready #scene{visibility:visible}
+</style>
+<link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+<header id="teacherHeader"><div class="teacher-brand"><h1>우리 반 금연 캠페인 타운</h1></div><div class="teacher-session"><strong id="classBadge">6학년 1반</strong><span id="submissionBadge">제출 <b>0 / 22</b>명</span><span id="sessionBadge">제작 중</span></div><div class="teacher-actions"><button id="manageBtn">수업 관리</button><button id="endBtn" class="end-btn">작업 종료</button><button id="galleryBtn" class="gallery-btn">작품 감상하기</button></div></header>
+<main id="viewport">
+<svg id="scene" data-color="clear" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1946 808" preserveAspectRatio="xMidYMid meet" aria-label="마을 전체 지도">
+<defs id="defs"><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<image id="townImage" class="scenery" href="assets/town.png" x="0" y="0" width="1946" height="808"/>
+<g id="stationary"></g><g id="balloonLayer"></g><g id="busLayer"></g>
+</svg>
+<div class="status" id="status">전체 마을 · 1.0배 · 작품 0/24</div>
+<div class="loading" id="loading">마을 불러오는 중…</div>
+</main>
+<footer>
+<div class="group" id="views"><button class="active" data-view="all">전체 보기</button><button data-view="left">상점 거리</button><button data-view="park">중앙 공원</button><button data-view="right">문화광장</button></div>
+<div class="group"><label class="zoom">확대 <input id="zoom" type="range" min="1" max="3" step=".1" value="1"><span id="zoomValue">1.0×</span></label><button id="pause" aria-pressed="false">움직임 정지</button><button id="fullscreen">전체화면</button></div>
+</footer>
+<nav id="galleryDock" aria-label="작품 감상 구역" hidden><div class="gallery-views" id="galleryViews"><button class="active" data-view="all">전체 보기</button><button data-view="left">상점 거리</button><button data-view="park">중앙 공원</button><button data-view="right">문화광장</button></div><div class="gallery-actions"><button id="galleryFullscreen">전체화면</button><button id="galleryBack">수업 화면으로</button></div></nav>
+<div id="teacherGate" class="teacher-overlay" hidden>
+ <form class="teacher-card gate-card" id="teacherLogin">
+  <img class="teacher-title-art" src="assets/title-lettering.png" alt="우리 반 금연 캠페인 타운">
+  <h2>교사용 화면</h2>
+  <label>학급 선택<select id="loginClass"><option value="1">6학년 1반</option><option value="2">6학년 2반</option><option value="3">6학년 3반</option><option value="4">6학년 4반</option></select></label>
+  <label>교사 PIN<input id="teacherPIN" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="4자리 PIN"></label>
+  <p id="pinError" role="alert" hidden>PIN을 다시 확인하세요.</p>
+  <button class="teacher-primary" id="teacherEnter" type="submit">수업 화면 열기</button><small>© 보건플레이랩 by JH Studio</small>
+ </form>
+</div>
+<div id="teacherPanel" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+ <section class="teacher-card manager">
+  <div class="manager-head"><h2 id="panelTitle">수업 관리</h2><button id="managerClose">닫기 ✕</button></div>
+  <div class="manager-grid">
+   <label>학급<select id="manageClass"><option value="1">6학년 1반</option><option value="2">6학년 2반</option><option value="3">6학년 3반</option><option value="4">6학년 4반</option></select></label>
+   <label>참여 학생 수<input id="expectedCount" type="number" min="1" max="24" value="22"></label>
+  </div>
+  <div class="manager-count" id="managerCount"></div>
+  <div class="manager-progress" role="progressbar" aria-label="작품 제출 현황" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0"><div id="managerProgressFill"></div></div>
+  <div class="manager-section"><h3>학생 접속</h3><div class="manager-buttons"><button id="qrOpen" class="teacher-primary">학생 접속 QR 크게 보기</button><button id="copyStudentUrl">접속 주소 복사</button><a class="teacher-link" href="student.html" target="_blank" rel="noopener">학생 화면 열기 ↗</a></div><p id="studentUrlStatus" class="manager-note" role="status"></p></div>
+  <div class="manager-section"><h3>마을 설정</h3><div class="manager-buttons"><button id="color">색감: 선명</button><button id="saveTown" class="teacher-primary">마을 이미지 저장</button></div><p id="exportStatus" class="manager-note" role="status"></p><a id="downloadReady" class="teacher-link" hidden>마을 이미지 다운로드</a></div>
+  <div class="manager-section"><h3>수업 운영</h3><div class="manager-state"><span>제작 상태</span><strong id="managerState"></strong></div><div class="manager-buttons"><button id="startBtn" hidden>수업 시작</button><button id="resumeBtn" hidden>제작 재개</button><button id="resetBtn">현재 학급 초기화</button></div></div>
+  <button id="testToolsOpen" class="test-open" type="button">임시 테스트 도구 열기</button>
+ </section>
+</div>
+<div id="testToolsPanel" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="testToolsTitle"><section class="teacher-card manager">
+ <div class="manager-head"><h2 id="testToolsTitle">임시 테스트 도구</h2><button id="testToolsClose">닫기 ✕</button></div><p>Firebase 연결 전, 예시 작품과 학생 안내 화면을 확인하는 용도입니다.</p>
+ <div class="manager-buttons"><button id="demoNext">예시 작품 1개 게시</button><button id="samples" aria-pressed="false">예시 작품 채우기</button><button id="indices" aria-pressed="false">위치 번호</button><button id="lines" aria-pressed="false">표어: 한 줄</button></div>
+ <div class="manager-section"><a class="teacher-link" href="student.html?finishPreview=1" target="_blank" rel="noopener">학생 작업 종료 화면 미리보기 ↗</a></div>
+</section></div>
+<div id="qrPanel" class="teacher-overlay qr-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle"><section class="teacher-card qr-card"><div class="manager-head"><h2 id="qrTitle">학생 접속 QR</h2><button id="qrClose">닫기 ✕</button></div><p>아이패드 카메라로 QR을 스캔하세요.</p><svg id="qrMatrix" role="img" aria-label="학생 접속용 QR 코드" viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect id="qrBg" width="29" height="29" fill="white"/><path id="qrPath" fill="#000"/></svg><p id="qrAddress" class="qr-address"></p><button id="qrCopy">접속 주소 복사</button><p id="qrCopyStatus" role="status" class="manager-note"></p></section></div>
+<div id="adminResetPanel" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="adminResetTitle"><form class="teacher-card reset-auth" id="adminResetForm"><h2 id="adminResetTitle">학급 데이터 초기화</h2><p id="adminResetMessage"></p><label>교사용 이메일<input type="email" id="adminEmail" autocomplete="username" placeholder="Firebase 교사 계정 이메일" required></label><label>교사용 비밀번호<input type="password" id="adminPassword" autocomplete="off" required placeholder="교사 계정 비밀번호"></label><p id="adminResetError" role="alert" hidden></p><div class="confirm-teacher-actions"><button type="button" id="adminResetCancel">취소</button><button type="submit" id="adminResetSubmit" class="teacher-primary">인증 후 초기화</button></div></form></div>
+<div id="teacherToast" role="status" aria-live="polite" hidden></div>
+<div id="teacherConfirm" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="teacherConfirmTitle"><section class="teacher-card confirm-teacher"><h2 id="teacherConfirmTitle"></h2><p id="teacherConfirmText"></p><div class="confirm-teacher-actions"><button id="teacherCancel">취소</button><button id="teacherOK" class="teacher-primary">확인</button></div></section></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="workTitle"><div class="work"><div class="work-head"><h2 id="workTitle"></h2><button id="close">닫기 ✕</button></div><img id="workImage" alt="선택한 작품"><span class="hint" id="workHint">작품 원본</span></div></div>
+<script>
+'use strict';
+const NS='http://www.w3.org/2000/svg', W=1946,H=808, scene=document.querySelector('#scene'), defs=document.querySelector('#defs'), stage=document.querySelector('#viewport');
+const $=s=>document.querySelector(s); const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function svg(tag,attrs={},parent){let e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.appendChild(e);return e;}
+const q=(a,b,c,d)=>[a,b,c,d], R=(x,y,w,h)=>q([x,y],[x+w,y],[x+w,y+h],[x,y+h]);
+const slots=[
+ {id:1,n:'상점가 전광판 1',kind:'wide',p:q([129,390],[257,366],[257,419],[129,446]),bg:'#fff8de',fg:'#b53d36',msg:['담배는','STOP!'],icon:'stop'},
+ {id:2,n:'상점가 전광판 2',kind:'wide',p:q([316,335],[412,316],[412,377],[316,400]),bg:'#cfe9f8',fg:'#245687',msg:['건강한','나의 폐'],icon:'lungs'},
+ {id:3,n:'도서관 전광판',kind:'wide',p:q([1229,195],[1377,195],[1377,270],[1229,270]),bg:'#d3f1d5',fg:'#245d3e',msg:['담배 없는','우리 가족'],icon:'heart'},
+ {id:4,n:'문화센터 전광판',kind:'wide',p:q([1645,164],[1764,153],[1764,238],[1645,238]),bg:'#fff36d',fg:'#244b8e',msg:['맑은 공기!'],icon:'cloud'},
+ {id:5,n:'상점가 현수막',kind:'banner',cloth:[126,123,158,48],bg:'#f4cf70',fg:'#624419',msg:['금연으로 건강하게!'],two:['금연으로 건강한','내일을 만들어요!']},
+ {id:6,n:'공원 현수막',kind:'banner',cloth:[774,380,130,40],bg:'#bde7bd',fg:'#215b40',msg:['맑은 숨, 행복한 우리'],two:['맑은 숨으로 함께','행복한 우리 마을!']},
+ {id:7,n:'문화광장 현수막',kind:'banner',cloth:[1592,277,177,50],bg:'#e2c2ee',fg:'#693575',msg:['담배 없는 행복한 마을'],two:['담배 없는 거리에서','모두의 건강을 지켜요!']},
+ {id:8,n:'버스정류장 1',kind:'portrait',p:q([365.8,548.0],[400.8,545.0],[400.8,608.6],[366.1,613.0]),bg:'#fff4d4',fg:'#cb3832',msg:['담배','NO!'],icon:'stop'},
+ {id:9,n:'버스정류장 2',kind:'portrait',p:q([722.7,532.1],[754.7,529.6],[754.5,591.5],[722.7,594.5]),bg:'#e0f1a8',fg:'#236b42',msg:['맑은','공기!'],icon:'leaf'},
+ {id:10,n:'버스정류장 3',kind:'portrait',p:q([960.0,524.0],[992.8,521.0],[992.7,582.3],[960.1,586.0]),bg:'#e4d8fa',fg:'#4c377b',msg:['담배','끊자!'],icon:'break'},
+ {id:11,n:'버스정류장 4',kind:'portrait',p:q([1467.7,515.0],[1496.3,513.0],[1496.1,567.8],[1467.7,570.4]),bg:'#fff2a9',fg:'#ad7044',msg:['건강을','지켜요'],icon:'break'},
+ {id:12,n:'정자 앞 로고',kind:'logo',circle:[777,340,22],bg:'#fff9ed',fg:'#d94b45',icon:'stop'},
+ {id:13,n:'공원 오른쪽 로고',kind:'logo',circle:[1002,423,24],bg:'#fff1d8',fg:'#367daa',icon:'cloud'},
+ {id:14,n:'공원 앞 왼쪽 로고',kind:'logo',circle:[587,505,25],bg:'#e6f4c2',fg:'#2d8146',icon:'leaf'},
+ {id:15,n:'공원 앞 오른쪽 로고',kind:'logo',circle:[872,505,26],bg:'#fff6cd',fg:'#2375a6',icon:'lungs'},
+ {id:16,n:'상점가 입간판',kind:'portrait',p:q([42,534],[83.9,530.6],[83.9,600.1],[42,604]),bg:'#ffdb62',fg:'#a83b2f',msg:['금연','실천!'],icon:'heart'},
+ {id:17,n:'광장 전시 게시판 1',kind:'portrait',p:q([1141.7,367.5],[1182.3,366.8],[1182.3,422.0],[1141.7,422.7]),bg:'#f5d0df',fg:'#603168',msg:['건강','챙겨요'],icon:'break'},
+ {id:18,n:'광장 전시 게시판 2',kind:'portrait',p:q([1849.1,375],[1891.9,375.9],[1891.8,439],[1848.7,437]),bg:'#d8ecc7',fg:'#23634c',msg:['금연으로','더 건강하게'],icon:'leaf'},
+ {id:19,n:'축제 무대 왼쪽',kind:'wide',p:q([1339.5,363.8],[1434.4,363.7],[1434.3,419.8],[1339.4,419.8]),bg:'#ffd9a1',fg:'#ac3027',msg:['담배','싫어!'],icon:'lungs'},
+ {id:20,n:'축제 무대 오른쪽',kind:'wide',p:q([1446.6,363.8],[1537.1,363.8],[1537.1,419.3],[1446.6,419.8]),bg:'#f5d0ed',fg:'#733999',msg:['건강을','선택해!']},
+ {id:21,n:'풍선 현수막',kind:'banner',cloth:[510,399,1155,289],bg:'#a9d8f2',fg:'#244c77',msg:['우리 반 금연 캠페인'],two:['우리 반이 함께 만드는','담배 없는 행복한 세상!']},
+ {id:22,n:'초록 캠페인 버스',kind:'banner',p:q([465,340],[723,322],[723,393],[465,413]),bg:'#fff1ab',fg:'#b74928',msg:['담배 NO!'],two:['담배 없는','건강한 내일!']},
+ {id:23,n:'하늘색 캠페인 버스',kind:'banner',p:q([465,820],[723,802],[723,873],[465,893]),bg:'#b7e3f8',fg:'#24548a',msg:['맑은 공기!'],two:['맑은 공기,','함께 만들어요!']},
+ {id:24,n:'살구색 캠페인 버스',kind:'banner',p:q([465,1300],[723,1282],[723,1353],[465,1373]),bg:'#ffdc8a',fg:'#ac462e',msg:['건강한 미래!'],two:['건강한 미래,','우리의 선택!']}
+];
+function iconMarkup(kind,color){
+  let common='stroke-linecap="round" stroke-linejoin="round"';
+  switch(kind){
+    case 'stop': return '<circle cx="50" cy="50" r="38" fill="none" stroke="#d54c43" stroke-width="8"/><rect x="23" y="45" width="53" height="12" rx="3" fill="#fff" stroke="#725d45" stroke-width="2"/><rect x="23" y="45" width="17" height="12" fill="#d5a36a"/><path d="M26 76L75 25" stroke="#d54c43" stroke-width="8" '+common+'/>';
+    case 'break':return '<g transform="rotate(-27 40 60)"><rect x="16" y="53" width="32" height="13" fill="#fff" stroke="#9c7755" stroke-width="2"/><rect x="16" y="53" width="13" height="13" fill="#f2b560"/></g><g transform="rotate(31 72 40)"><rect x="57" y="34" width="32" height="13" fill="#fff" stroke="#9c7755" stroke-width="2"/></g><path d="M50 17l-5 14 11-2-5 15" fill="none" stroke="'+color+'" stroke-width="4" '+common+'/>';
+    case 'heart':return '<path d="M50 84Q4 54 20 30Q35 12 50 37Q66 12 81 30Q97 54 50 84Z" fill="#ee8588" stroke="'+color+'" stroke-width="3" '+common+'/>';
+    case 'leaf':return '<path d="M49 82Q48 56 20 49Q7 12 27 16Q47 20 50 47Q63 10 89 17Q99 49 55 63Z" fill="#6fbc70" stroke="'+color+'" stroke-width="4" '+common+'/><path d="M49 83V48 M50 55L26 28 M53 57L80 28" fill="none" stroke="'+color+'" stroke-width="4" '+common+'/>';
+    case 'cloud':return '<path d="M19 57Q8 42 25 37Q23 20 42 23Q51 10 61 26Q78 20 81 37Q96 38 92 54Q87 65 74 64H29Q20 64 19 57Z" fill="#fff" stroke="'+color+'" stroke-width="3"/><path d="M16 75Q42 66 60 75T93 72 M25 86Q43 79 63 86" stroke="'+color+'" stroke-width="4" fill="none" '+common+'/>';
+    case 'lungs':return '<path d="M43 21Q29 10 18 31Q3 61 15 80Q39 92 43 69Z M57 21Q71 10 82 31Q97 61 85 80Q61 92 57 69Z" fill="#f4a0a0" stroke="'+color+'" stroke-width="3"/><path d="M50 9V31L34 47 M50 31L66 47" stroke="'+color+'" stroke-width="4" fill="none" '+common+'/><path d="M23 59Q30 66 37 59 M63 59Q70 66 77 59" fill="none" stroke="#71424b" stroke-width="3" '+common+'/>';
+    default:return '';
+  }
+}
+let twoLines=false;
+const textMeasure=typeof document.createElement==='function'?document.createElement('canvas').getContext('2d'):null;
+function bannerTextSize(lines,height){
+  const longest=Math.max(...lines.map(t=>{
+    const estimate=Array.from(t).reduce((sum,ch)=>sum+(/\s/.test(ch)?.33:/[\u0000-\u007f]/.test(ch)?.64:1),0);
+    if(!textMeasure)return estimate;
+    textMeasure.font='800 100px system-ui, sans-serif';
+    return Math.max(estimate,textMeasure.measureText(t).width/100);
+  }));
+  return Math.floor(Math.min((800-100)/Math.max(1,longest),height*(lines.length===1?.49:.32)));
+}
+function artwork(s){
+  const width=800,height=s.cloth?Math.round(800*s.cloth[3]/s.cloth[2]):s.kind==='banner'?200:s.kind==='portrait'?1200:s.kind==='logo'?800:450;
+  let body='<rect width="'+width+'" height="'+height+'" fill="'+s.bg+'"/>';
+  if(s.kind==='logo')body+='<g transform="translate(110 110) scale(5.8)">'+iconMarkup(s.icon,s.fg)+'</g>';
+  else if(s.kind==='banner'){
+    const lines=twoLines&&s.two?s.two:s.msg,size=bannerTextSize(lines,height);
+    lines.forEach((line,i)=>{
+      const y=height/2+(i-(lines.length-1)/2)*size*1.18;
+      body+='<text x="400" y="'+y+'" dominant-baseline="central" text-anchor="middle" font-size="'+size+'" font-weight="800" fill="'+s.fg+'">'+line+'</text>';
+    });
+  }else if(s.kind==='portrait'){
+    if(s.icon)body+='<g transform="translate(120 100) scale(5.6)">'+iconMarkup(s.icon,s.fg)+'</g>';
+    const fs=Math.min(166,Math.floor(680/Math.max(...s.msg.map(x=>x.length))));
+    s.msg.forEach((m,i)=>body+='<text x="400" y="'+(780+i*190)+'" text-anchor="middle" font-size="'+fs+'" font-weight="800" fill="'+s.fg+'">'+m+'</text>');
+  }else{
+    let tx=s.icon?525:400; if(s.icon)body+='<g transform="translate(28 35) scale(3.65)">'+iconMarkup(s.icon,s.fg)+'</g>';
+    const fs=Math.min(95,Math.floor((s.icon?350:700)/Math.max(...s.msg.map(x=>x.length))));
+    s.msg.forEach((m,i)=>{let y=s.msg.length===1?255:190+i*112;body+='<text x="'+tx+'" y="'+y+'" text-anchor="middle" font-size="'+fs+'" font-weight="800" fill="'+s.fg+'">'+m+'</text>'});
+  }
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,Apple SD Gothic Neo,Malgun Gothic,Noto Sans CJK KR,sans-serif">'+body+'</svg>');
+}
+const images=[],labels=[];
+const studentPreview=new URLSearchParams(location.search).has('studentPreview');
+let previewSlot=null,previewAssetsReady=false;
+if(studentPreview){document.body.classList.add('student-preview');scene.setAttribute('aria-label','배정받은 게시판 확대 미리보기');}
+let samples=false, numbered=false, paused=false, openWork=false, lastFocused=null;
+function addSlot(parent,s){
+ const group=svg('g',{'class':'slot-hit',role:'button',tabindex:'0','aria-label':s.id+'번 '+s.n},parent);
+ s.group=group;let g=svg('g',{},group), hit, center, clip=svg('clipPath',{id:'slotclip'+s.id,clipPathUnits:'userSpaceOnUse'},defs);
+ s.src=artwork(s);s.artNodes=[];
+ const artImage=(parent,attrs)=>{const el=svg('image',{href:s.src,preserveAspectRatio:'none',...attrs},parent);s.artNodes.push(el);return el};
+ if(s.cloth){
+   const [x,y,w,h]=s.cloth;center=[x+w/2,y+h/2];
+   // The opaque independent rectangular banner covers the old cloth entirely.
+   // Its neutral unposted surface and student's art share precisely the same bounds.
+   const u=h/48, frame=svg('g',{'pointer-events':'none'},g);
+   svg('rect',{x:x+.35*u,y:y+.7*u,width:w,height:h,fill:'#171b13',opacity:.18,rx:.8*u},frame);
+   svg('rect',{x,y,width:w,height:h,fill:'#f4e9d5'},frame);
+   svg('rect',{x,y,width:w,height:h},clip);
+   const crop=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);
+   artImage(crop,{x,y,width:w,height:h});images.push(crop);
+   const hem=svg('g',{'pointer-events':'none'},g);
+   // Only transparent highlights/shadows, so the student's color fills the entire fabric.
+   svg('rect',{x:x+.5*u,y:y+.5*u,width:w-u,height:h-u,fill:'none',stroke:'#3d3026','stroke-opacity':.38,'stroke-width':u},hem);
+   svg('rect',{x:x+1.5*u,y:y+1.5*u,width:w-3*u,height:h-3*u,fill:'none',stroke:'#fff','stroke-opacity':.46,'stroke-width':.6*u},hem);
+   // Four attachment holes are within the cloth, not a beige background mat.
+   for(const px of [x+2.5*u,x+w-2.5*u])for(const py of [y+2.5*u,y+h-2.5*u]){
+     svg('circle',{cx:px,cy:py,r:.82*u,fill:'#6d6250',stroke:'#fcf1d6','stroke-width':.35*u},hem);
+   }
+   hit=svg('rect',{x,y,width:w,height:h},group);
+ }else if(s.circle){const [x,y,r]=s.circle;center=[x,y];svg('circle',{cx:x,cy:y,r},clip);
+   let a=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);artImage(a,{x:x-r,y:y-r,width:2*r,height:2*r});images.push(a);
+   hit=svg('circle',{cx:x,cy:y,r:r+2},group);
+ }else{let [a,b,c,d]=s.p;center=[(a[0]+c[0])/2,(a[1]+c[1])/2];let pts=s.p.map(p=>p.join(',')).join(' ');
+   svg('polygon',{points:pts},clip);
+   let crop=svg('g',{'clip-path':'url(#slotclip'+s.id+')',visibility:'hidden'},g);
+   // Map the source rectangle to both triangles of the actual quadrilateral.
+   // A single affine image would only cover a parallelogram and leave a wedge.
+   const triangles=[
+    {points:[a,b,d],matrix:[b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]]},
+    {points:[b,c,d],matrix:[c[0]-d[0],c[1]-d[1],c[0]-b[0],c[1]-b[1],b[0]+d[0]-c[0],b[1]+d[1]-c[1]]}
+   ];
+   triangles.forEach((tri,j)=>{
+     const tid='slottri'+s.id+'_'+j,tc=svg('clipPath',{id:tid,clipPathUnits:'userSpaceOnUse'},defs);
+     // Subpixel overlap along the diagonal removes antialias hairlines.
+     // Outer clipping keeps the art strictly inside the physical frame.
+     const mx=tri.points.reduce((v,p)=>v+p[0],0)/3,my=tri.points.reduce((v,p)=>v+p[1],0)/3;
+     const expanded=tri.points.map(([x,y])=>{const l=Math.hypot(x-mx,y-my)||1;return [x+(x-mx)/l*.95,y+(y-my)/l*.95]});
+     svg('polygon',{points:expanded.map(p=>p.join(',')).join(' ')},tc);
+     let t=svg('g',{'clip-path':'url(#'+tid+')'},crop);
+     artImage(t,{x:0,y:0,width:1,height:1,transform:'matrix('+tri.matrix.join(' ')+')'});
+   });
+   images.push(crop);
+   hit=svg('polygon',{points:pts},group);
+ }
+ hit.setAttribute('class','hitshape');hit.setAttribute('fill','transparent');hit.setAttribute('stroke','transparent');hit.setAttribute('vector-effect','non-scaling-stroke');
+ let radius=s.id>=21?20:12;
+ const lab=svg('g',{visibility:'hidden','pointer-events':'none'},group);svg('circle',{cx:center[0],cy:center[1],r:radius,fill:'#153b31',stroke:'#f1e6be','stroke-width':2},lab);let t=svg('text',{x:center[0],y:center[1]+radius*.35,'font-size':radius*1.2,'font-weight':'bold','text-anchor':'middle',fill:'white'},lab);t.textContent=s.id;labels.push(lab);
+ group.addEventListener('click',()=>{if(!dragMoved)showWork(s);});group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showWork(s)}});
+}
+slots.slice(0,20).forEach(s=>addSlot($('#stationary'),s));
+let float=svg('g',{},$('#balloonLayer')), balloon=svg('svg',{x:0,y:0,width:246,height:108,viewBox:'315 25 1530 675',overflow:'visible'},float);
+svg('image',{class:'scenery',href:'assets/balloon.png',x:0,y:0,width:2172,height:724},balloon);addSlot(balloon,slots[20]);
+let buses=[];
+for(let i=0;i<3;i++){const outer=svg('g',{},$('#busLayer'));svg('ellipse',{cx:120,cy:-4,rx:105,ry:8,fill:'#1b2623',opacity:'.18',filter:'url(#glow)'},outer);const v=svg('svg',{x:0,y:-112,width:244,height:112,viewBox:'100 '+(100+i*480)+' 820 390',preserveAspectRatio:'none',overflow:'hidden'},outer);svg('image',{class:'scenery',href:'assets/buses.png',x:0,y:0,width:1024,height:1536},v);addSlot(v,slots[21+i]);buses.push(outer)}
+let camera={cx:973,cy:404,z:1},target={...camera}, currentName='전체 마을', drag=null,dragMoved=false,last=performance.now(),elapsed=0;
+const views={all:{cx:973,cy:404,z:1,n:'전체 마을'},left:{cx:325,cy:386,z:2.45,n:'상점 거리'},park:{cx:807,cy:400,z:2.25,n:'중앙 공원'},right:{cx:1573,cy:389,z:2.1,n:'문화광장'}};
+function bounds(c){if(c.z<1.01)return {x:0,y:0,w:W,h:H};let w=W/c.z,aspect=stage.clientWidth/Math.max(1,stage.clientHeight),h=Math.min(H,w/aspect),cx=clamp(c.cx,w/2,W-w/2),cy=clamp(c.cy,h/2,H-h/2);return{x:cx-w/2,y:cy-h/2,w,h};}
+function setView(key){const v=views[key];target={cx:v.cx,cy:v.cy,z:v.z};currentName=v.n;$('#zoom').value=v.z;$('#zoomValue').textContent=v.z.toFixed(1)+'×';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));updateStatus();}
+function updateStatus(){ $('#status').textContent=currentName+' · '+target.z.toFixed(1)+'배 · '+(studentPreview?'내 작품 미리보기':('작품 '+slots.filter(s=>s.displayKind==='student').length+'/24'));}
+function setSamples(v){samples=v;images.forEach(i=>i.setAttribute('visibility',v?'visible':'hidden'));$('#samples').setAttribute('aria-pressed',v);$('#samples').textContent=v?'예시 작품 숨기기':'예시 작품';updateStatus();}
+function showWork(s){
+ if(studentPreview||s.displayKind!=='student'||!s.owner)return;
+ lastFocused=document.activeElement;openWork=true;
+ $('#workTitle').textContent='6학년 '+s.owner.classNo+'반 '+s.owner.studentNo+'번 작품';
+ $('#workHint').textContent=s.n+(s.owner.demo?' · 테스트 예시 작품':' · 작품 원본');
+ $('#workImage').src=s.displaySrc||s.src;$('#modal').classList.add('open');$('#close').focus();
+}
+function closeWork(){openWork=false;$('#modal').classList.remove('open');lastFocused?.focus?.();}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$('#zoom').addEventListener('input',e=>{target.z=+e.target.value;if(target.z===1){target.cx=973;target.cy=404;currentName='전체 마을'}else currentName='자유 확대';$('#zoomValue').textContent=target.z.toFixed(1)+'×';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='all'&&target.z===1));updateStatus()});
+$('#samples').onclick=()=>setSamples(!samples);
+$('#lines').onclick=()=>{
+  twoLines=!twoLines;
+  $('#lines').setAttribute('aria-pressed',twoLines);$('#lines').textContent='표어: '+(twoLines?'두 줄':'한 줄');
+  slots.filter(s=>s.kind==='banner').forEach(s=>{s.src=artwork(s);if(s.displayKind!=='common')s.artNodes.forEach(el=>el.setAttribute('href',s.src))});
+};
+$('#pause').onclick=()=>{paused=!paused;$('#pause').setAttribute('aria-pressed',paused);$('#pause').textContent=paused?'움직임 재개':'움직임 정지';};
+$('#indices').onclick=()=>{numbered=!numbered;labels.forEach(e=>e.setAttribute('visibility',numbered?'visible':'hidden'));$('#indices').setAttribute('aria-pressed',numbered)};
+let colorIndex=1;
+const colorPresets=[['original','원본'],['clear','선명'],['vivid','생동감']];
+$('#color').onclick=()=>{colorIndex=(colorIndex+1)%colorPresets.length;const [value,label]=colorPresets[colorIndex];scene.setAttribute('data-color',value);$('#color').textContent='색감: '+label;};
+$('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else $('#status').textContent='이 브라우저에서는 전체화면 버튼이 지원되지 않습니다.';}catch(e){$('#status').textContent='전체화면을 사용할 수 없습니다.'}};
+$('#close').onclick=closeWork;$('#modal').onclick=e=>{if(e.target===$('#modal'))closeWork()};window.addEventListener('keydown',e=>{if(e.key==='Escape'&&openWork)closeWork()});
+scene.addEventListener('pointerdown',e=>{if(studentPreview)return;dragMoved=false;if(target.z<=1.01)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:target.cx,cy:target.cy};});
+scene.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6&&!dragMoved){dragMoved=true;scene.setPointerCapture(e.pointerId);scene.classList.add('dragging')}if(dragMoved){let b=bounds(camera),s=Math.max(b.w/scene.clientWidth,b.h/scene.clientHeight);target.cx=clamp(drag.cx-dx*s,b.w/2,W-b.w/2);target.cy=clamp(drag.cy-dy*s,b.h/2,H-b.h/2);currentName='자유 확대';updateStatus();}});
+function endDrag(){drag=null;scene.classList.remove('dragging');setTimeout(()=>{dragMoved=false},0)}scene.addEventListener('pointerup',endDrag);scene.addEventListener('pointercancel',endDrag);
+scene.addEventListener('wheel',e=>{e.preventDefault();if(studentPreview)return;target.z=clamp(target.z+(e.deltaY<0?.12:-.12),1,3);if(target.z===1){target.cx=973;target.cy=404}$('#zoom').value=target.z;$('#zoomValue').textContent=target.z.toFixed(1)+'×';currentName=target.z===1?'전체 마을':'자유 확대';updateStatus()},{passive:false});
+function frame(now){const dt=Math.min(50,now-last);last=now;if(!paused&&!openWork)elapsed+=dt;
+let smooth=1-Math.pow(.001,dt/1000);for(const key of ['cx','cy','z'])camera[key]+=(target[key]-camera[key])*smooth;
+let b=bounds(camera);scene.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));
+float.setAttribute('transform','translate('+(623+Math.sin(elapsed/2500)*5)+' '+(9+Math.sin(elapsed/2100)*3)+') rotate('+Math.sin(elapsed/3300)*.7+' 123 54)');
+buses.forEach((g,i)=>{const length=W+310;let x=W+40-((elapsed*.043+(i+.26)*length/3)%length);let scale=1.04-.000105*clamp(x,0,W);let y=738-.056*clamp(x,0,W);g.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')')});requestAnimationFrame(frame)}
+function slotBox(s){
+ if(s.circle){const [x,y,r]=s.circle;return {x:x-r,y:y-r,w:2*r,h:2*r};}
+ if(s.cloth){const [x,y,w,h]=s.cloth;return {x,y,w,h};}
+ const xs=s.p.map(p=>p[0]),ys=s.p.map(p=>p[1]);
+ return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+}
+function closeupBounds(box,margin){
+ const aspect=Math.max(.35,stage.clientWidth/Math.max(1,stage.clientHeight));
+ let w=Math.max(box.w*margin,box.h*margin*aspect),h=w/aspect;
+ const shrink=Math.min(1,W/w,H/h);w*=shrink;h*=shrink;
+ return{x:clamp(box.x+box.w/2-w/2,0,W-w),y:clamp(box.y+box.h/2-h/2,0,H-h),w,h};
+}
+function renderStudentCloseup(){
+ if(!studentPreview||!previewSlot||!previewAssetsReady)return;
+ const s=previewSlot;
+ // The selected moving object is held at a fixed, fully visible position.
+ // Other vehicles are hidden, and artwork is never displayed as an entire town.
+ $('#balloonLayer').setAttribute('visibility',s.id===21?'visible':'hidden');
+ buses.forEach((g,i)=>g.setAttribute('visibility',s.id===22+i?'visible':'hidden'));
+ let box,margin;
+ if(s.id===21){
+  float.setAttribute('transform','translate(623 9)');box={x:623,y:9,w:246,h:108};margin=1.26;
+ }else if(s.id>=22){
+  buses[s.id-22].setAttribute('transform','translate(1080 677) scale(.93)');
+  box={x:1080,y:677-112*.93,w:244*.93,h:112*.93};margin=1.20;
+ }else{
+  box=slotBox(s);margin=s.circle?2.15:s.kind==='portrait'?1.82:1.75;
+ }
+ const b=closeupBounds(box,margin);
+ scene.setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));
+ document.body.classList.add('preview-ready');$('#loading').hidden=true;
+}
+if(studentPreview){
+ window.addEventListener('resize',renderStudentCloseup);
+ slots.forEach(s=>s.group.setAttribute('tabindex','-1'));
+ window.addEventListener('message',e=>{
+  if(e.source!==window.parent||!e.data||e.data.type!=='town-student-preview')return;
+  const {id,src}=e.data,s=slots.find(v=>v.id===id);
+  if(!s||typeof src!=='string'||!src.startsWith('data:image/png;base64,')||src.length>6000000)return;
+  images.forEach(g=>g.setAttribute('visibility','hidden'));
+  s.src=src;s.artNodes.forEach(n=>n.setAttribute('href',src));
+  images[slots.indexOf(s)].setAttribute('visibility','visible');
+  previewSlot=s;renderStudentCloseup();
+ });
+}
+Promise.all(['assets/town.png','assets/buses.png','assets/balloon.png'].map(src=>new Promise((resolve,reject)=>{let i=new Image;i.onload=resolve;i.onerror=()=>reject(src);i.src=src}))).then(()=>{if(studentPreview){previewAssetsReady=true;renderStudentCloseup()}else{$('#loading').hidden=true;requestAnimationFrame(frame)}}).catch(src=>{$('#loading').textContent='이미지를 불러올 수 없습니다. 압축을 풀고 index.html을 실행해 주세요. ('+src+')'});
+</script>
+<script src="firebase-config.js"></script>
+<script src="firebase-live.js"></script>
+<script src="qr-code.js"></script>
+<script src="town-export.js"></script>
+<script src="teacher.js"></script>
+</body></html>

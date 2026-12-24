@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리 반 금연 캠페인 타운 · 학생용</title>
+<link rel="stylesheet" href="student.css">
+<script src="firebase-config.js" defer></script><script src="firebase-live.js" defer></script><script src="catalog.js" defer></script><script src="student.js" defer></script>
+</head>
+<body class="welcome-mode">
+<header><div class="brand"><b>우리 반 금연 캠페인 타운</b></div><div id="identity" class="identity">학생용</div></header>
+<main>
+<section id="welcome" class="screen active welcome">
+ <div class="welcome-art"></div>
+ <div class="welcome-panel">
+   <h1 class="welcome-title"><img src="assets/title-lettering.png" alt="우리 반 금연 캠페인 타운. 우리 손으로 건강한 마을을 완성해요." width="2098" height="749"></h1>
+   <form id="entry"><label>학급<select id="classNo" required><option value="">학급 선택</option><option value="1">6학년 1반</option><option value="2">6학년 2반</option><option value="3">6학년 3반</option><option value="4">6학년 4반</option></select></label>
+   <label>번호<select id="studentNo" required><option value="">내 번호 선택</option></select></label>
+   <button type="submit" class="primary large">참여하기 <span aria-hidden="true">›</span></button></form>
+ </div>
+ <small class="welcome-credit">© 보건플레이랩 by JH Studio</small>
+</section>
+<section id="type" class="screen choose">
+ <div class="section-head"><button class="back" data-go="welcome">‹ 처음으로</button><h1>어떤 작품을 만들까요?</h1></div>
+ <div class="type-grid">
+  <button class="type-card" data-kind="poster"><div class="type-example example-poster" role="img" aria-label="예시 포스터: 담배 없는 건강한 폐">
+<svg viewBox="0 0 110 145" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect width="110" height="145" rx="2" fill="#fcf0ba"/>
+<text x="55" y="20" font-family="system-ui,sans-serif" font-size="14" font-weight="900" text-anchor="middle" fill="#315f41">담배 없는</text>
+<g transform="translate(5 28)">
+<path d="M44 12 Q29 4 17 26 Q3 49 16 68 Q34 76 43 59 Z M56 12 Q71 4 83 26 Q97 49 84 68 Q66 76 57 59 Z" fill="#f8a6a0" stroke="#ae5151" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M50 2V25L35 39 M50 25L65 39" fill="none" stroke="#a65c5c" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M19 55Q25 60 32 55M68 55Q75 60 81 55" fill="none" stroke="#914a4c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M11 8L14 1M91 9L95 2M4 22H0M96 22H100" stroke="#da8b35" stroke-width="3" stroke-linecap="round"/>
+</g><text x="55" y="119" font-family="system-ui,sans-serif" font-size="15" font-weight="900" text-anchor="middle" fill="#315f41">건강한 폐!</text><path d="M20 129Q55 135 90 129" fill="none" stroke="#80a45d" stroke-width="3" stroke-linecap="round"/>
+</svg></div><b>포스터</b><span>그림과 글씨로 메시지 표현</span><span class="type-count">포스터 게시판 13개</span></button>
+  <button class="type-card" data-kind="banner"><div class="type-example example-banner" role="img" aria-label="예시 표어: 맑은 숨, 건강한 우리!">
+<svg viewBox="0 0 260 66" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect width="260" height="66" rx="2" fill="#cfeadf"/>
+<g transform="translate(11 12)"><path d="M8 22Q0 17 8 11Q7 4 16 5Q21-1 29 7Q39 6 39 15Q47 19 41 25H9Z" fill="#fffdf4" stroke="#3e7990" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M7 33Q17 29 27 33T44 31M15 39Q25 36 37 38" stroke="#3e7990" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+<text x="152" y="31" font-family="system-ui,sans-serif" font-weight="900" font-size="21" text-anchor="middle" fill="#1d6656">맑은 숨,</text><text x="152" y="54" font-family="system-ui,sans-serif" font-weight="900" font-size="19" text-anchor="middle" fill="#1d6656">건강한 우리!</text>
+<path d="M234 13l6-6m-3 15 9-2" stroke="#e6a541" stroke-width="3" stroke-linecap="round"/></svg></div><b>표어</b><span>짧고 힘 있는 문구 꾸미기</span><span class="type-count">표어 게시 자리 7개</span></button>
+  <button class="type-card" data-kind="logo"><div class="type-example example-logo" role="img" aria-label="예시 로고: 새싹과 맑은 바람을 상징하는 원형 로고">
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="60" cy="60" r="59" fill="#f9eed1"/><circle cx="60" cy="60" r="52" fill="none" stroke="#699452" stroke-width="3.8"/>
+<path d="M59 77Q26 74 27 35Q55 31 60 60Q66 29 94 30Q95 65 61 77" fill="#8bc878" stroke="#387348" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M60 94V59M60 73L39 49M60 73L82 43" stroke="#387348" fill="none" stroke-width="4" stroke-linecap="round"/>
+<path d="M33 99Q60 104 87 97" stroke="#d6a55b" fill="none" stroke-width="3" stroke-linecap="round"/>
+</svg></div><b>로고</b><span>나만의 상징 만들기</span><span class="type-count">원형 팻말 4개</span></button>
+ </div>
+</section>
+<section id="place" class="screen choose">
+ <div class="section-head"><button class="back return-type" data-go="type" title="작품 유형 선택으로 돌아가기">← 이전으로</button><h1>어디에 전시할까요?</h1><p>게시판 종류를 고르면 빈자리 중 하나를 배정해요.</p></div>
+ <div id="placeGrid" class="place-grid"></div>
+</section>
+<section id="editor" class="screen editor">
+ <div class="editor-top"><button class="back" id="leaveEditor">‹ 게시판 선택</button><div class="editor-title"><b id="placeName"></b><small id="canvasInfo"></small></div><div class="actions"><button id="undo" title="실행 취소">↶ <span>취소</span></button><button id="redo" title="다시 실행">↷ <span>다시</span></button><button id="previewBtn" class="primary">게시 미리보기 ›</button></div></div>
+ <div class="edit-layout">
+ <nav class="tools" aria-label="제작 도구">
+ <button data-tool="pen" class="selected"><svg viewBox="0 0 24 24"><path d="m4 20 4-1 12-12-3-3L5 16zM14 7l3 3"/></svg><span>펜</span></button>
+ <button data-tool="eraser"><svg viewBox="0 0 24 24"><path d="m4 14 9-10 7 7-9 10H9zM8 10l7 7M13 21h8"/></svg><span>지우개</span></button>
+ <button data-tool="shape"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="9" rx="1"/><circle cx="16.5" cy="16.5" r="5"/></svg><span>도형</span></button>
+ <button data-tool="text"><svg viewBox="0 0 24 24"><path d="M3 5h18M12 5v15M7 20h10"/></svg><span>글씨</span></button>
+ <button data-tool="select"><svg viewBox="0 0 24 24"><path d="M4 3l14 10-6 1-3 7zM16 3h4v4M3 17v4h4"/></svg><span>선택</span></button>
+ <button data-tool="background"><svg viewBox="0 0 24 24"><path d="m4 13 9-9 7 7-9 9zM3 13h18M7 3l9 9M20 17c-2 3-3 4 0 5s2-2 0-5"/></svg><span>배경</span></button>
+ </nav>
+ <div id="workspace" class="workspace"><div id="canvasWrap" class="canvas-wrap"><canvas id="canvas" aria-label="작품 제작 공간"></canvas></div><span id="canvasHint" class="canvas-hint">손가락으로 그리고 색칠해요.</span></div>
+ <aside id="settings" class="settings" aria-label="도구 설정">
+ <h2 id="toolName">펜</h2>
+ <div id="shapeOptions" class="settings-block" hidden><label id="shapeLabel">모양</label><div class="shape-buttons" id="shapeKinds"><button data-shape="rect" title="사각형">□</button><button data-shape="ellipse" title="원">○</button><button data-shape="triangle" title="삼각형">△</button><button data-shape="line" title="선">╱</button></div><div class="two" id="fillModes"><button data-fill="fill" class="fill-mode"><i class="fill-demo solid" aria-hidden="true"></i><span>채운 도형</span></button><button data-fill="stroke" class="fill-mode"><i class="fill-demo outline" aria-hidden="true"></i><span>윤곽선 도형</span></button></div><div id="shapeStrokePanel" class="shape-stroke-panel" hidden><label for="shapeStrokeSlider"><span id="shapeStrokeLabel">윤곽선 굵기</span><output id="shapeStrokeValue">8</output></label><input type="range" id="shapeStrokeSlider" min="2" max="100" value="8"></div><button id="newShape" class="add-shape" hidden>＋ 도형 더 만들기</button></div>
+ <div id="textOptions" class="settings-block" hidden><label for="textValue">문구</label><textarea id="textValue" rows="3" maxlength="70" placeholder="나만의 금연 문구를 써요"></textarea><label for="fontChoice">글꼴</label><select id="fontChoice"><option value="sans-serif">기본</option><option value="serif">명조</option><option value="monospace">고정폭</option></select><button id="addText" class="primary">글씨 넣기</button></div>
+ <div id="selectedInfo" class="settings-block" hidden><p id="selectionLabel"></p><div id="editTextPanel" hidden><label for="editTextValue">문구 수정</label><textarea id="editTextValue" rows="2" maxlength="70"></textarea><button id="applyTextEdit" class="primary">문구 반영</button><label for="editFontChoice">글꼴</label><select id="editFontChoice"><option value="sans-serif">기본</option><option value="serif">명조</option><option value="monospace">고정폭</option></select><button id="newText" class="add-shape">＋ 글씨 더 넣기</button></div><label for="objectScale">크기 <output id="scaleValue"></output></label><input type="range" id="objectScale" min="30" max="230" step="5" value="100"><label for="objectRotate">회전 <output id="rotateValue"></output></label><input type="range" id="objectRotate" min="-180" max="180" step="5" value="0"><button id="deleteObject" class="danger">선택 항목 삭제</button></div>
+ <div id="palettePanel" class="settings-block"><label>색상</label><div id="palette"></div><label class="custom-color">직접 색 선택<input type="color" id="colorPicker" value="#214c3b"></label><div id="tintPanel" class="tint-panel" hidden><label for="tintSlider">색 연하기 <output id="tintValue">45%</output></label><input type="range" id="tintSlider" min="0" max="90" step="5" value="45"><div class="tint-guide"><span>원래 색</span><span>아주 연하게</span></div><div class="tint-preview" id="tintPreview" aria-label="선택한 색 미리보기"></div></div></div>
+ <div id="sizePanel" class="settings-block"><label for="sizeSlider"><span id="sizeLabel">펜 굵기</span> <output id="sizeValue"></output></label><input type="range" id="sizeSlider" min="2" max="48" value="10"></div>
+ <div id="selectHint" class="settings-block" hidden><p>캔버스에서 글씨나 도형을 누르면 이동하거나 꾸밀 수 있어요.</p></div>
+ <button class="clear" id="clearCanvas">작품 초기화</button>
+ </aside></div>
+</section>
+<section id="preview" class="screen preview">
+ <div class="preview-top"><div class="preview-heading"><h1 id="previewTitle">내 작품을 확인해요</h1><p id="previewSub">제출하기 전에 작품과 게시된 모습을 확인하세요.</p></div><div class="preview-actions"><button id="editAgain" class="preview-edit">작품 수정</button><button id="submitTest" class="primary">제출하기</button></div></div>
+ <div class="preview-grid">
+  <article class="preview-card"><h2>내 작품 원본</h2><div class="preview-art"><img id="previewOriginal" alt="내 작품 원본"></div></article>
+  <article class="preview-card"><div class="preview-card-head"><h2>게시판에 전시된 모습</h2><span id="previewLocation"></span></div><div class="preview-place"><iframe id="townPreview" title="배정된 게시판 확대 미리보기" tabindex="-1"></iframe></div></article>
+ </div>
+ <div id="previewTestNote" class="preview-test-note" hidden>테스트 제출입니다. 실제 전자칠판 공유는 Firebase 연결 후 적용됩니다.</div>
+</section>
+<section id="finished" class="screen finished"><div class="finished-card"><img src="assets/title-lettering.png" alt="우리 반 금연 캠페인 타운"><h1>금연 캠페인 타운 완성!</h1><p>디벗을 덮고<br>전자칠판을 바라봐 주세요.</p></div><small class="welcome-credit">© 보건플레이랩 by JH Studio</small></section>
+<div id="entryConfirm" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc" hidden>
+ <div class="confirm-card">
+  <h2 id="confirmTitle">정확하게 선택했나요?</h2>
+  <p id="confirmDesc">내 학급과 번호가 맞는지 다시 확인해 주세요.</p>
+  <div class="confirm-identity"><span id="confirmClass"></span><strong id="confirmNumber"></strong></div><p id="entryError" role="alert" hidden></p>
+  <div class="confirm-actions"><button id="confirmBack" type="button">다시 선택</button><button id="confirmYes" type="button" class="primary">네, 제 번호가 맞아요!</button></div>
+ </div>
+</div>
+<div id="submitNotice" class="confirm-overlay submit-notice" role="dialog" aria-modal="true" aria-labelledby="submitNoticeTitle" aria-describedby="submitNoticeMessage" hidden>
+ <div class="confirm-card">
+  <div class="submit-check" aria-hidden="true">✓</div>
+  <h2 id="submitNoticeTitle">게시 완료!</h2>
+  <p id="submitNoticeMessage">전자칠판을 확인하고<br>내 작품을 찾아보세요!</p>
+  <button id="submitNoticeOK" class="primary" type="button">확인</button>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+</body></html>

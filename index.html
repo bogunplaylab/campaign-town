@@ -46,7 +46,7 @@ body.student-preview.preview-ready #scene{visibility:visible}
 </div>
 <div id="teacherPanel" class="teacher-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
  <section class="teacher-card manager">
-  <div class="manager-head"><h2 id="panelTitle">수업 관리</h2><button id="managerClose">닫기 ✕</button></div>
+  <div class="manager-head"><h2 id="panelTitle">수업 관리 <small style="font-size:11px;font-weight:400;opacity:.65">v0.30</small></h2><button id="managerClose">닫기 ✕</button></div>
   <div class="manager-grid">
    <label>학급<select id="manageClass"><option value="1">6학년 1반</option><option value="2">6학년 2반</option><option value="3">6학년 3반</option><option value="4">6학년 4반</option></select></label>
    <label>참여 학생 수<input id="expectedCount" type="number" min="1" max="24" value="22"></label>
@@ -433,6 +433,6 @@ if(!studentPreview)requestAnimationFrame(frame);
 <script src="firebase-live.js?v=027"></script>
 <script src="qr-code.js"></script>
 <script src="town-export.js?v=027"></script>
-<script src="teacher.js?v=029"></script>
+<script src="teacher.js?v=030"></script>
 <script src="jh-brand.js?v=025"></script>
 </body></html>

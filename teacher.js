@@ -19,6 +19,9 @@ if(!studentPreview){
  }
  function stopClassWatch(){classWatch.forEach(off=>off());classWatch=[];}
  const ARRIVAL_DELAY=2000,ARRIVAL_TIME=5000;
+ const canAnimate=()=>state().status==='open'&&!state().ended;
+ // A covered or backgrounded board must not spend the student's display time.
+ const boardVisible=()=>!document.hidden&&!openWork&&['loading','teacherGate','teacherPanel','testToolsPanel','qrPanel','adminResetPanel','teacherConfirm'].every(id=>el(id).hidden);
  const pendingArrivals=new Map(),activeArrivals=new Map();
  let arrivalFrame=0;
  // Screen-space effects are deliberately outside the town SVG: artwork and its
@@ -47,7 +50,7 @@ if(!studentPreview){
    pendingArrivals.delete(slot.id);
    if(classNo!==pending.classNo||state().epoch!==pending.epoch)return;
    refresh();
-   if(!gallery&&!state().ended&&slot.displayKind==='student'&&slot.owner)startArrival(slot);
+   if(canAnimate()&&slot.displayKind==='student'&&slot.owner)startArrival(slot);
   },ARRIVAL_DELAY);
  }
  function startArrival(slot){
@@ -61,7 +64,7 @@ if(!studentPreview){
   const badgeBg=svg('rect',{rx:9,ry:9},badge);
   const text=svg('text',{'text-anchor':'middle','dominant-baseline':'central'},badge);text.textContent=slot.owner.studentNo+'번 학생';
   const art=images[slots.indexOf(slot)];
-  const fx={slot,element,wide,core,sparkles,leader,badge,badgeBg,text,art,studentNo:slot.owner.studentNo,created:performance.now(),visibleMs:0,announceMs:0,last:performance.now()};
+  const fx={slot,element,wide,core,sparkles,leader,badge,badgeBg,text,art,studentNo:slot.owner.studentNo,foregroundMs:0,visibleMs:0,announceMs:0,last:performance.now()};
   activeArrivals.set(slot.id,fx);
   if(!arrivalFrame)arrivalFrame=requestAnimationFrame(renderArrivals);
  }
@@ -82,15 +85,18 @@ if(!studentPreview){
   const occupied=[];
   for(const [id,fx] of activeArrivals){
    const {slot}=fx,dt=Math.min(80,Math.max(0,now-fx.last));fx.last=now;
-   if(gallery||state().ended||slot.displayKind!=='student'||slot.owner?.studentNo!==fx.studentNo||now-fx.created>(slot.id>=22?110000:22000)){clearEffect(id);continue;}
-   const matrix=slot.group.getScreenCTM();if(!matrix)continue;
-   const pts=worldPolygon(slot).map(([x,y])=>[matrix.a*x+matrix.c*y+matrix.e-host.left,matrix.b*x+matrix.d*y+matrix.f-host.top]);
+   if(!canAnimate()||slot.displayKind!=='student'||slot.owner?.studentNo!==fx.studentNo){clearEffect(id);continue;}
+   if(!boardVisible()){fx.element.setAttribute('visibility','hidden');fx.art.removeAttribute('transform');continue;}
+   fx.foregroundMs+=dt;
+   if(fx.foregroundMs>(slot.id>=21?110000:30000)){clearEffect(id);continue;}
+   const matrix=slot.group.getScreenCTM();
+   const pts=matrix?worldPolygon(slot).map(([x,y])=>[matrix.a*x+matrix.c*y+matrix.e-host.left,matrix.b*x+matrix.d*y+matrix.f-host.top]):[[vw/2,vh/2]];
+
    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
    // A moving sign can be off screen at the moment of posting. Show the
    // student's arrival immediately, then highlight the actual frame on return.
    const decor=[fx.wide,fx.core,fx.leader,...fx.sparkles];
-   const offscreen=minX<left+2||maxX>right-2||minY<top+2||maxY>bottom-2;
-   if(openWork){fx.element.setAttribute('visibility','hidden');fx.art.removeAttribute('transform');continue;}
+   const offscreen=!matrix||minX<left+2||maxX>right-2||minY<top+2||maxY>bottom-2;
    if(offscreen){
     fx.art.removeAttribute('transform');
     if(fx.announceMs<ARRIVAL_TIME&&fx.visibleMs===0){
@@ -198,7 +204,7 @@ if(!studentPreview){
   const s=state();
   if(townTheme!==s.theme){clearArrivals();prepareTown(s.theme);}
   const bySlot=live?activeWorks(s):null;
-  if(s.ended||s.status==='waiting'||gallery)clearArrivals();
+  if(!canAnimate())clearArrivals();
   if(live)s.ids=Object.keys(bySlot).map(Number);
   const count=s.ids.length;
   slots.forEach((slot,i)=>{
@@ -269,47 +275,60 @@ if(!studentPreview){
   if(switching||themeBusy)return;
   clearArrivals();
   if(!live){classNo=n;setView('all');refresh();return}
+  const subscribedAt=Date.now();
   switching=true;const gen=++classGeneration;stopClassWatch();classNo=n;el('loginClass').value=n;setView('all');
   const s=state();Object.assign(s,{ready:false,works:{},ids:[],ended:false,status:'waiting',epoch:null,people:0,peopleReady:false});refresh();
   try{
    const m=await TownDB.ensureClass(n);if(gen!==classGeneration)return;
    Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended',theme:normalizeTheme(m.theme)});refresh();
-   let first=true;
+   const initialEpoch=s.epoch;
+   let receivedWorks=false,baselineTaken=false,seenEpoch=null,seen={};
+   // Reconcile on BOTH feeds: Firebase may deliver the new work before the
+   // corresponding theme/session metadata. Never throw away the raw snapshot.
+   function reconcile(){
+    if(townTheme!==s.theme){clearArrivals();prepareTown(s.theme);}
+    if(!receivedWorks||!s.epoch||s.status==='waiting'){refresh();return;}
+    if(seenEpoch!==s.epoch){seenEpoch=s.epoch;seen={};}
+    const prev=seen,next=activeWorks(s);
+    const initial=!baselineTaken&&s.epoch===initialEpoch;
+    baselineTaken=true;seen=next;
+    for(const id of Object.keys(prev))if(!next[id]){
+     const v=pendingArrivals.get(+id);if(v)clearTimeout(v.timer);pendingArrivals.delete(+id);clearEffect(+id);
+    }
+    if(canAnimate()){
+     const changed=Object.keys(next).filter(id=>{
+      const w=next[id],old=prev[id];
+      // Old works on reopening an existing class are not new submissions.
+      // A first snapshot can itself be the first live submission.
+      if(initial&&!(Number.isFinite(+w.updatedAt)&&+w.updatedAt>=subscribedAt-20000))return false;
+      return !old||old.studentNo!==w.studentNo||old.updatedAt!==w.updatedAt||old.image!==w.image;
+     });
+     if(changed.length){
+      if(!openWork)setView('all');
+      changed.forEach(id=>queueArrival(slots.find(x=>x.id===+id),prev[id]||null));
+     }
+    }
+    refresh();
+   }
    const watchError=e=>{if(gen!==classGeneration)return;s.ready=false;clearArrivals();refresh();notice('교사 화면 연결을 다시 확인해 주세요. PIN을 다시 입력하면 연결할 수 있습니다.');stopClassWatch();el('teacherGate').hidden=false;el('teacherPIN').focus();};
    classWatch.push(TownDB.subscribe('board',n,'meta',m=>{
     if(gen!==classGeneration)return;
-    if(!m){clearArrivals();Object.assign(s,{ready:false,works:{},ids:[],status:'waiting',epoch:null,ended:false,people:0,peopleReady:false});refresh();return;}
-    const changedEpoch=s.epoch!==m.epoch;if(changedEpoch){
-     // A new epoch after the initial subscription is an empty/new class session.
-     // The works path can stay null throughout a theme change or reset, so its
-     // next callback may be the FIRST actual submission, not a new baseline.
-     clearArrivals();s.works={};first=false;
-    }
+    if(!m){clearArrivals();Object.assign(s,{ready:false,ids:[],status:'waiting',epoch:null,ended:false,people:0,peopleReady:false});refresh();return;}
+    if(s.epoch!==m.epoch)clearArrivals();
     Object.assign(s,{expected:m.expected,epoch:m.epoch,status:m.status,ended:m.status==='ended',theme:normalizeTheme(m.theme)});
-    refresh();
+    reconcile();
    },watchError));
    classWatch.push(TownDB.subscribe('board',n,'booking/people',people=>{
     if(gen!==classGeneration)return;s.people=Object.keys(people||{}).length;s.peopleReady=true;refresh();
    },watchError));
    classWatch.push(TownDB.subscribe('board',n,'works',raw=>{
     if(gen!==classGeneration)return;
-    const prev=activeWorks(s);s.works=raw||{};s.ready=true;const next=activeWorks(s);
-    for(const id of Object.keys(prev))if(!next[id]){
-     const v=pendingArrivals.get(+id);if(v)clearTimeout(v.timer);pendingArrivals.delete(+id);clearEffect(+id);
-    }
-    if(!first&&!s.ended&&!gallery){
-     const changed=Object.keys(next).filter(id=>!prev[id]||prev[id].updatedAt!==next[id].updatedAt||prev[id].image!==next[id].image);
-     if(changed.length){
-      if(!openWork)setView('all');
-      changed.forEach(id=>queueArrival(slots.find(x=>x.id===+id),prev[id]||null));
-     }
-    }
-    refresh();first=false;
+    s.works=raw||{};s.ready=true;receivedWorks=true;reconcile();
    },watchError));
   }finally{switching=false;refresh();}
  }
  function setGallery(v){
-  gallery=v;if(v){clearArrivals();refresh();}document.body.classList.toggle('gallery-mode',v);el('galleryDock').hidden=!v;
+  gallery=v;if(v){if(!canAnimate())clearArrivals();refresh();}document.body.classList.toggle('gallery-mode',v);el('galleryDock').hidden=!v;
   if(v){closePanel();if(numbered)el('indices').click();setView('all');}
  }
  el('teacherLogin').onsubmit=async e=>{
@@ -376,8 +395,8 @@ if(!studentPreview){
   if(themeBusy||switching||s.ids.length||s.people||s.ended||requested===s.theme){refresh();return;}
   themeBusy=true;refresh();
   try{
-   if(live){const m=await TownDB.setTheme(cls,requested);if(cls!==classNo)return;
-    if(s.epoch!==m.epoch){clearArrivals();Object.assign(s,{epoch:m.epoch,theme:normalizeTheme(m.theme),works:{},ids:[]});}else s.theme=normalizeTheme(m.theme);
+   if(live){await TownDB.setTheme(cls,requested);if(cls!==classNo)return;
+    // The metadata listener reconciles theme and works in one place.
    }else{s.theme=requested;try{localStorage.setItem('town-demo-theme-'+cls,requested);}catch(_){}}
    refresh();setView('all');notice(TOWN_THEMES[requested].label+'로 설정했어요.');
   }catch(err){errorNotice(err)}finally{themeBusy=false;refresh();}
